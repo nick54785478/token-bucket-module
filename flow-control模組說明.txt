@@ -1,0 +1,21 @@
+流量控制 
+
+框架與依賴: 
+
+ - Spring Boot 3.5.7
+
+ - Open JDK 21
+
+ - MSSQL
+
+ - Quartz (排程)
+
+
+實作: 令牌桶 (Token Bucket) 算法
+
+用途: 用於限制流量，避免因高併發的情境下導致本地系統或外部系統崩潰。
+
+* 透過 Spring AOP 攔截 特定物件(可為 Service 或 Controller)，並判斷 Bucket 內是否有足夠 Token，足夠的話放行，不足就到 Queue 內排隊。
+
+* 透過 Quartz 排程，根據 Bucket 的配置去補充 Token 或處理 Request
+
