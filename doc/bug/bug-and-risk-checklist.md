@@ -2,7 +2,8 @@
 
 > **模組定位**：可嵌入子專案使用的**分散式流量控制附加模組**（支援「外對內」保護自身 API 與「內對外」保護下游外部 API，不以業務 Domain 專案角度評估）  
 > **盤點範圍**：`token-bucket-module` 完整原始碼、設定檔與測試  
-> **更新日期**：2026-12-09
+> **更新日期**：2026-12-20  
+> **複查結案狀態**：**17 / 18 項已完全修復並由 40 支 BDD 自動化測試驗證通過**；僅 `OPS-01` 保留本機 MSSQL 開發用環境變數預設值（索引與雙資料庫相容均已修復）
 
 ---
 
@@ -10,30 +11,31 @@
 
 | 編號 | 嚴重度 | 分類 | 問題摘要 | 相關檔案 | 狀態 |
 | --- | :---: | --- | --- | --- | :---: |
-| **BUG-01** | P0 | 核心限流 | AOP 未取得 Token 排隊後仍放行原方法，限流失效且重複執行 | `FlowControlAspect.java` | [x] 已修復 |
-| **BUG-02** | P0 | 核心限流 | 初次補充 Token 時 `lastRefillTime == null` 必發 `NullPointerException` | `TokenBucketManagerAdapter.java` | [x] 已修復 |
-| **BUG-03** | P0 | 分散式鎖 | `INSERT` 主鍵衝突直接回滾，`updateIfExpired` 永遠無法搶佔過期鎖 | `DistributeLockManagerAdapter.java`、`DistributedLock.java` | [x] 已修復 |
-| **BUG-04** | P0 | 分散式佇列 | 排程未還原實際請求內容，且缺乏 `PROCESSING` 狀態與失敗重試上限 | `ProcessFlowJob.java`、`RequestStatus.java`、`RequestQueueRepository.java` | [x] 已修復 |
-| **BUG-05** | P1 | 邊界防呆 | `dequeueRequests` 缺少 `bucket == null` 與 `tokenCount <= 0` 防呆 | `RequestQueueManagerAdapter.java` | [x] 已修復 |
-| **BUG-06** | P1 | 監控查詢 | 查無 Bucket 會 NPE、`requestNum` 誤取單頁筆數、時間誤用 12 小時制 | `TokenBucketService.java`、`TokenBucketAssembler.java` | [x] 已修復 |
-| **BUG-07** | P1 | 工具類 | `DateTransformUtil.transformStringToLocalDateTime` 參數傳錯必拋例外 | `DateTransformUtil.java` | [x] 已修復 |
-| **BUG-08** | P1 | 執行緒安全 | `BaseDataTransformer` 共用非執行緒安全的靜態 `SimpleDateFormat`（已移除 `ModelMapper` 與此類，改採原生 Java Assembler） | `SendRequestResourceAssembler.java` | [x] 已移除改寫 |
-| **BUG-09** | P1 | 序列化 | `JsonParseUtil` 無法注入 Spring `ObjectMapper` 且吞掉序列化例外 | `JsonParseUtil.java` | [x] 已修復 |
-| **DIST-01** | P0 | 分散式併發 | Token 扣減吞掉樂觀鎖衝突造成超額放行；鎖 TTL 僅 5 秒易過期重入 | `TokenBucketCommandService.java`、`TokenBucketManagerAdapter.java`、`ProcessFlowJob.java` | [x] 已修復 |
-| **DIST-02** | P1 | 分散式時鐘／排程 | Cron 每分鐘觸發搭配 `now.isAfter(nextRefillTime)` 易漏補；混用 JVM 本地時間與 DB UTC 時間 | `TokenBucketManagerAdapter.java`、`DistributeLockManagerAdapter.java`、`DistributedLockRepository.java` | [x] 已修復 |
-| **DIST-03** | P1 | 分散式初始化 | `token_bucket.bucket_name` 缺唯一約束，多節點同時啟動會建立重複桶 | `TokenBucket.java`、`TokenBucketRegistrar.java` | [x] 已修復 |
-| **DIST-04** | P2 | 分散式排程 | Quartz 啟動強制刪建 Job 在 JDBC JobStore 下具競態風險；工廠與監聽器未生效 | `JobConfigurationFactory.java`、`SpringJobFactory.java`、`GlobalScheduleJobListener.java`、`ScheduleJobRegistrar.java` | [x] 已修復 |
-| **MOD-01** | P1 | 模組可嵌入性 | 引入子專案會發生 Bean / 路由 / 設定衝突（`CustomAuditorAware`、`@EnableJpaAuditing`、`/monitor`、Demo 碼未抽離、打包設定） | `CustomAuditorAware.java`、`TokenBucketController.java`、`pom.xml`、`application.properties` | [x] 已修復 |
-| **MOD-02** | P1 | 雙向限流擴充 | 切入點、桶名、請求型別與排程重送皆硬編碼，無法支援多桶與外對內／內對外雙向掛載 | `FlowControlAspect.java`、`ProcessFlowJob.java`、`TokenBucketRegistrar.java` | [x] 已修復 |
-| **OPS-01** | P2 | 安全性／DB 效能 | 設定檔含明碼帳密與 `ddl-auto=update`；高度綁定 MSSQL 原生語法且缺關鍵索引 | `application.properties`、`QueuedRequest.java`、`RequestQueueRepository.java`、`DistributedLockRepository.java` | [x] 已修復 |
-| **OPS-02** | P2 | 健壯性／觀測性 | 缺少參數邊界驗證與統一例外處理、多處混用 `System.out.println` | `TokenBucket.java`、`TokenBucketCommandService.java`、`TestController.java` | [x] 已修復 |
-| **TEST-01** | P2 | 測試品質 | 缺乏任何單元／整合測試與併發驗證，且無隔離測試環境設定 | `TokenBucketModuleApplicationTests.java` | [x] 已修復 |
+| **BUG-01** | P0 | 核心限流 | AOP 未取得 Token 排隊後仍放行原方法，限流失效且重複執行 | `FlowControlAspect.java` | ✅ 已修復 |
+| **BUG-02** | P0 | 核心限流 | 初次補充 Token 時 `lastRefillTime == null` 必發 `NullPointerException` | `TokenBucketManagerAdapter.java` | ✅ 已修復 |
+| **BUG-03** | P0 | 分散式鎖 | `INSERT` 主鍵衝突直接回滾，`updateIfExpired` 永遠無法搶佔過期鎖 | `DistributeLockManagerAdapter.java`、`DistributedLock.java` | ✅ 已修復 |
+| **BUG-04** | P0 | 分散式佇列 | 排程未還原實際請求內容，且缺乏 `PROCESSING` 狀態與失敗重試上限 | `ProcessFlowJob.java`、`RequestStatus.java`、`RequestQueueRepository.java` | ✅ 已修復 |
+| **BUG-05** | P1 | 邊界防呆 | `dequeueRequests` 缺少 `bucket == null` 與 `tokenCount <= 0` 防呆 | `RequestQueueManagerAdapter.java` | ✅ 已修復 |
+| **BUG-06** | P1 | 監控查詢 | 查無 Bucket 會 NPE、`requestNum` 誤取單頁筆數、時間誤用 12 小時制 | `TokenBucketQueryService.java`、`TokenBucketAssembler.java` | ✅ 已修復 |
+| **BUG-07** | P1 | 工具類 | `DateTransformUtil.transformStringToLocalDateTime` 參數傳錯必拋例外 | `DateTransformUtil.java` | ✅ 已修復 |
+| **BUG-08** | P1 | 執行緒安全 | `BaseDataTransformer` 共用非執行緒安全的靜態 `SimpleDateFormat`（已移除 `ModelMapper` 與此類，改採原生 Java Assembler） | `TokenBucketAssembler.java`、`DateTransformUtil.java` | ✅ 已移除改寫 |
+| **BUG-09** | P1 | 序列化 | `JsonParseUtil` 無法注入 Spring `ObjectMapper` 且吞掉序列化例外（已升級為 `PayloadSerializerPort` + `JacksonPayloadSerializerAdapter`） | `PayloadSerializerPort.java`、`JacksonPayloadSerializerAdapter.java` | ✅ 已升級替換 |
+| **DIST-01** | P0 | 分散式併發 | Token 扣減吞掉樂觀鎖衝突造成超額放行；鎖 TTL 僅 5 秒易過期重入 | `TokenBucketCommandService.java`、`TokenBucketManagerAdapter.java`、`ProcessFlowJob.java` | ✅ 已修復 |
+| **DIST-02** | P1 | 分散式時鐘／排程 | Cron 每分鐘觸發搭配 `now.isAfter(nextRefillTime)` 易漏補；混用 JVM 本地時間與 DB UTC 時間 | `TokenBucketManagerAdapter.java`、`DistributeLockManagerAdapter.java`、`DistributedLockRepository.java` | ✅ 已修復 |
+| **DIST-03** | P1 | 分散式初始化 | `token_bucket.bucket_name` 缺唯一約束，多節點同時啟動會建立重複桶 | `TokenBucket.java`、`TokenBucketManagerAdapter.java` | ✅ 已修復 |
+| **DIST-04** | P2 | 分散式排程 | Quartz 啟動強制刪建 Job 在 JDBC JobStore 下具競態風險；工廠與監聽器未生效 | `JobConfigurationFactory.java`、`SpringJobFactory.java`、`GlobalScheduleJobListener.java`、`ScheduleJobRegistrar.java` | ✅ 已修復 |
+| **MOD-01** | P1 | 模組可嵌入性 | 引入子專案會發生 Bean / 路由 / 設定衝突（已移除 `CustomAuditorAware`、補上 AutoConfiguration、`/flow-control/*` 前綴與雙 JAR 打包） | `FlowControlAutoConfiguration.java`、`TokenBucketController.java`、`pom.xml` | ✅ 已修復 |
+| **MOD-02** | P1 | 雙向限流擴充 | 切入點、桶名、請求型別與排程重送皆硬編碼，無法支援多桶與外對內／內對外雙向掛載 | `FlowControlAspect.java`、`ProcessFlowJob.java`、`FlowScheduleSynchronizer.java`、`PullConsumerJob.java` | ✅ 已修復 |
+| **OPS-01** | P2 | 安全性／DB 效能 | 設定檔含明碼帳密與 `ddl-auto=update`；高度綁定 MSSQL 原生語法且缺關鍵索引 | `application.properties`、`schema-mssql.sql`、`QueuedRequest.java`、`RequestQueueRepository.java` | ⚠️ 核心已修（本機預設值保留） |
+| **OPS-02** | P2 | 健壯性／觀測性 | 缺少參數邊界驗證與統一例外處理、多處混用 `System.out.println` | `TokenBucket.java`、`FlowControlExceptionHandler.java` | ✅ 已修復 |
+| **TEST-01** | P2 | 測試品質 | 缺乏任何單元／整合測試與併發驗證，且無隔離測試環境設定 | `src/test/**`（40 支 Gherkin BDD 測試） | ✅ 已修復 |
 
 ---
 
 ## 二、嚴重功能性 Bug（P0 / P1）
 
-### BUG-01：`FlowControlAspect` 未取得 Token 排隊後仍繼續執行原方法
+### ✅ BUG-01：`FlowControlAspect` 未取得 Token 排隊後仍繼續執行原方法
+- **修復結果**：已改寫 `FlowControlAspect.handle`，未取得 Token 時依策略拋出 `FlowControlRejectedException`（429）或寫入佇列後直接返回 `null` 中止原方法；放行後拋錯依 `refundOnException=true` 原子回補 1 枚並原樣重拋。
 - **位置**：`src/main/java/com/example/demo/presentation/aspect/FlowControlAspect.java`（L46–L88）
 - **現象與成因**：
   1. `checkAndProcessRequestData(command)` 回傳 `void`，即使 `acquired == false` 並將請求寫入 `queued_request`，`handle()` 依然無條件執行 `joinPoint.proceed()`。
@@ -46,7 +48,8 @@
 
 ---
 
-### BUG-02：`TokenBucketManagerAdapter.fillTokensByInterval` 初次補充 Token 必拋 `NullPointerException`
+### ✅ BUG-02：`TokenBucketManagerAdapter.fillTokensByInterval` 初次補充 Token 必拋 `NullPointerException`
+- **修復結果**：已改為優先判斷 `lastRefillTime == null` 並以 `refillFirstTimeCas` 原子完成初次補發，徹底消除 NPE。
 - **位置**：`src/main/java/com/example/demo/infrastructure/adapter/TokenBucketManagerAdapter.java`（L172–L190）
 - **現象與成因**：
   - `TokenBucket.create()` 未初始化 `lastRefillTime`，新建立的桶該欄位為 `null`。
@@ -56,7 +59,8 @@
 
 ---
 
-### BUG-03：`DistributeLockManagerAdapter.acquireLock` 無法搶佔過期鎖且存在交易回滾與主鍵約束問題
+### ✅ BUG-03：`DistributeLockManagerAdapter.acquireLock` 無法搶佔過期鎖且存在交易回滾與主鍵約束問題
+- **修復結果**：已改為兩階段獨立 `REQUIRES_NEW` 交易（先執行 `updateIfExpiredOrOwned` 搶佔過期鎖，無可搶佔時再新交易 `insert` 並擷取主鍵衝突回傳 `false`）；並移除 `DistributedLock` 上多餘的 `@UniqueConstraint`。
 - **位置**：
   - `src/main/java/com/example/demo/infrastructure/adapter/DistributeLockManagerAdapter.java`（L30–L52）
   - `src/main/java/com/example/demo/infrastructure/persistence/distribute/entity/DistributedLock.java`（L21）
@@ -73,7 +77,8 @@
 
 ---
 
-### BUG-04：`ProcessFlowJob` 未還原排隊請求內容，且缺乏 `PROCESSING` 狀態與失敗重試上限
+### ✅ BUG-04：`ProcessFlowJob` 未還原排隊請求內容，且缺乏 `PROCESSING` 狀態與失敗重試上限
+- **修復結果**：已轉型為 Pull 模式並補齊 `PROCESSING` / `DEAD` 狀態、`retryCount` / `maxRetries`、`processing_started_at` 超時回收與終態保留，以及透過 `PayloadSerializerPort` 依 `classType` 安全反序列化還原。
 - **位置**：
   - `src/main/java/com/example/demo/presentation/schedule/ProcessFlowJob.java`（L103–L125）
   - `src/main/java/com/example/demo/infrastructure/persistence/queue/vo/RequestStatus.java`（L3–L5）
@@ -93,7 +98,8 @@
 
 ---
 
-### BUG-05：`RequestQueueManagerAdapter.dequeueRequests` 缺少空值與零值防呆
+### ✅ BUG-05：`RequestQueueManagerAdapter.dequeueRequests` 缺少空值與零值防呆
+- **修復結果**：已於 `RequestQueueManagerAdapter.dequeueRequests` 補上 `bucket == null || tokenCount <= 0` 與 `maxCount <= 0` 早退防呆。
 - **位置**：`src/main/java/com/example/demo/infrastructure/adapter/RequestQueueManagerAdapter.java`（L84–L89）
 - **現象與成因**：
   - 未檢查 `bucket == null`，查無桶時 `bucket.getTokenCount()` 直接拋出 `NullPointerException`。
@@ -102,7 +108,8 @@
 
 ---
 
-### BUG-06：監控查詢 `/monitor` 查無 Bucket 會 NPE、排隊總數錯誤與時間格式錯誤
+### ✅ BUG-06：監控查詢 `/monitor` 查無 Bucket 會 NPE、排隊總數錯誤與時間格式錯誤
+- **修復結果**：查無桶統一拋出 `TokenBucketNotFoundException`（HTTP 404）、`requestNum` 改取 `totalElements`、時間格式改為 24 小時制 `yyyy-MM-dd HH:mm:ss`（UTC），並補齊 `capacity` 與 `refillIntervalMinutes`。
 - **位置**：
   - `src/main/java/com/example/demo/application/service/TokenBucketQueryService.java`（原 `TokenBucketService` 已合併）
   - `src/main/java/com/example/demo/application/assembler/TokenBucketAssembler.java`（L31–L52）
@@ -114,7 +121,8 @@
 
 ---
 
-### BUG-07：`DateTransformUtil.transformStringToLocalDateTime` 參數傳錯必拋例外
+### ✅ BUG-07：`DateTransformUtil.transformStringToLocalDateTime` 參數傳錯必拋例外
+- **修復結果**：已修正為 `LocalDateTime.parse(date, formatter)`，並精簡移除未使用的舊式 `Date`/`Calendar` 死碼。
 - **位置**：`src/main/java/com/example/demo/util/DateTransformUtil.java`（L87–L90）
 - **現象與成因**：
   - `return LocalDateTime.parse(pattern, formatter);` 誤把 `pattern` 當作待解析字串，應為 `date`。
@@ -123,7 +131,8 @@
 
 ---
 
-### BUG-08：`BaseDataTransformer` 共用非執行緒安全的靜態 `SimpleDateFormat`
+### ✅ BUG-08：`BaseDataTransformer` 共用非執行緒安全的靜態 `SimpleDateFormat`
+- **修復結果**：已徹底移除 `ModelMapper`、`BaseDataTransformer` 與 `SimpleDateFormat`，改為原生 Java `TokenBucketAssembler` 與執行緒安全 `DateTimeFormatter`。
 - **位置**：`src/main/java/com/example/demo/util/BaseDataTransformer.java`（L36, L60, L68, L76–L100）
 - **現象與成因**：
   1. `static` 區塊內建立單一 `SimpleDateFormat` 並跨執行緒共用；高併發下會發生解析錯亂或拋出例外。
@@ -134,7 +143,8 @@
 
 ---
 
-### BUG-09：`JsonParseUtil` 無法注入 Spring `ObjectMapper` 且吞掉序列化錯誤
+### ✅ BUG-09：`JsonParseUtil` 無法注入 Spring `ObjectMapper` 且吞掉序列化錯誤
+- **修復結果**：已移除 `JsonParseUtil`，升級為 `PayloadSerializerPort` + `JacksonPayloadSerializerAdapter`（以 `objectMapper.copy()` 隔離宿主設定、支援 Java 8 時間型別、反序列化前型別檢查，失敗明確拋錯）。
 - **位置**：`src/main/java/com/example/demo/util/JsonParseUtil.java`（L24–L40）
 - **現象與成因**：
   1. `@Autowired protected static final ObjectMapper mapper = new ObjectMapper();` — Spring 不會對 `static final` 欄位進行注入，實際使用的是未註冊 `JavaTimeModule` 的原生 `ObjectMapper`，遇到子專案 DTO 常見的 `LocalDateTime` / `Instant` / `LocalDate` 會序列化失敗。
@@ -145,7 +155,8 @@
 
 ## 三、分散式環境核心風險（P0 / P1 / P2）
 
-### DIST-01：Token 扣減吞掉樂觀鎖衝突造成超額放行；分散式鎖 TTL 過短易重入
+### ✅ DIST-01：Token 扣減吞掉樂觀鎖衝突造成超額放行；分散式鎖 TTL 過短易重入
+- **修復結果**：扣減改採資料庫原子條件更新 `WHERE token_count >= :n`、`claimQueuedRequests` 嚴格依實際扣得數裁切認領清單、`ProcessFlowJob` 移除 `Thread.sleep(1000)` 並將鎖範圍收斂至純 DB 短交易（TTL 預設 30 秒）。
 - **位置**：
   - `src/main/java/com/example/demo/application/service/TokenBucketCommandService.java`（L19–L32）
   - `src/main/java/com/example/demo/infrastructure/adapter/TokenBucketManagerAdapter.java`（L67–L112）
@@ -160,7 +171,8 @@
 
 ---
 
-### DIST-02：排程週期漂移漏補 Token 與跨節點時鐘基準不一致
+### ✅ DIST-02：排程週期漂移漏補 Token 與跨節點時鐘基準不一致
+- **修復結果**：全模組統一注入 UTC `Clock`，導入 `refill-tolerance-seconds`（預設 5 秒）誤差容許、多區間補齊與 `last_refill_time` CAS 防重複補發。
 - **位置**：
   - `src/main/java/com/example/demo/config/registration/ScheduleJobRegistrar.java`（L54–L55）
   - `src/main/java/com/example/demo/infrastructure/adapter/TokenBucketManagerAdapter.java`（L179–L190）
@@ -174,7 +186,8 @@
 
 ---
 
-### DIST-03：`token_bucket.bucket_name` 缺少唯一約束，多節點啟動會建立重複桶
+### ✅ DIST-03：`token_bucket.bucket_name` 缺少唯一約束，多節點啟動會建立重複桶
+- **修復結果**：`TokenBucket` 已加上 `uk_token_bucket_name` 唯一約束，並於 `TokenBucketManagerAdapter.generateTokenBucket` 擷取併發建立衝突安全略過。
 - **位置**：
   - `src/main/java/com/example/demo/infrastructure/persistence/bucket/entity/TokenBucket.java`（L37–L38）
   - `src/main/java/com/example/demo/infrastructure/adapter/TokenBucketManagerAdapter.java`（L38–L54）
@@ -185,7 +198,8 @@
 
 ---
 
-### DIST-04：Quartz 多節點排程覆蓋風險與未生效元件
+### ✅ DIST-04：Quartz 多節點排程覆蓋風險與未生效元件
+- **修復結果**：`overwrite-existing-jobs` 預設改為 `false`、統一套用 `MISFIRE_INSTRUCTION_DO_NOTHING`、`SpringJobFactory` 與 `GlobalScheduleJobListener` 皆已掛載生效、`CleanExpiredLocksJob` 交易已收斂於 Adapter 層。
 - **位置**：
   - `src/main/java/com/example/demo/infrastructure/quartz/factory/JobConfigurationFactory.java`（L51–L52, L77–L81）
   - `src/main/java/com/example/demo/infrastructure/quartz/factory/SpringJobFactory.java`
@@ -202,7 +216,8 @@
 
 ## 四、作為可複用「附加模組」的設計與整合風險（P1）
 
-### MOD-01：嵌入子專案時會引發的 Bean、設定、路由與打包衝突
+### ✅ MOD-01：嵌入子專案時會引發的 Bean、設定、路由與打包衝突
+- **修復結果**：已移除 `CustomAuditorAware` 與 `@EnableJpaAuditing`、新增 `FlowControlAutoConfiguration` + `@ConditionalOnMissingBean`、統一掛載 `/flow-control/*` 可設定路由前綴、示範碼以 `flow-control.sample.enabled` 條件隔離，並於 `pom.xml` 加上 `exec` classifier 同時產出標準可依賴 JAR。
 - **位置**：
   - `src/main/java/com/example/demo/config/auditing/CustomAuditorAware.java`
   - `src/main/java/com/example/demo/presentation/rest/TokenBucketController.java`
@@ -216,7 +231,8 @@
 
 ---
 
-### MOD-02：雙向限流（外對內／內對外）的攔截與重送機制高度硬編碼
+### ✅ MOD-02：雙向限流（外對內／內對外）的攔截與重送機制高度硬編碼
+- **修復結果**：已實作通用 `@FlowControl`（支援多桶與 `QUEUE`/`REJECT`）、批次分流與 Queue-First 程式化入口、`flow_control_schedule` 動態排程表 + `FlowScheduleSynchronizer`（Diff-Only 同步）與 `PullConsumerJob` 白名單機制。
 - **位置**：
   - `src/main/java/com/example/demo/presentation/aspect/FlowControlAspect.java`（L42, L53, L77, L82）
   - `src/main/java/com/example/demo/presentation/schedule/ProcessFlowJob.java`（L47, L105, L113）
@@ -235,7 +251,8 @@
 
 ## 五、維運、資料庫與測試缺口（P2）
 
-### OPS-01：資料庫明碼帳密、MSSQL 強耦合與缺乏關鍵索引
+### ⚠️ OPS-01：資料庫明碼帳密、MSSQL 強耦合與缺乏關鍵索引
+- **修復結果**：已補齊 3 組關鍵索引與 `schema-mssql.sql`（含 Unicode `NVARCHAR`）、提供 `MSSQL`/`STANDARD` 雙資料庫方言相容並以環境變數注入連線參數；**惟 [application.properties](../../src/main/resources/application.properties) 為便於本機 MSSQL 測試，目前仍保留 `Root@123456`、`trustServerCertificate:true` 與 `ddl-auto:create` 作為 fallback 預設值（正式環境請務必透過環境變數覆寫或清空預設密碼並改為 `validate`）**。
 - **位置**：
   - `src/main/resources/application.properties`（L4–L13）
   - `src/main/java/com/example/demo/infrastructure/persistence/queue/entity/QueuedRequest.java`（L53, L56）
@@ -251,7 +268,8 @@
 
 ---
 
-### OPS-02：缺少領域不變條件驗證、統一錯誤處理與不當標準輸出
+### ✅ OPS-02：缺少領域不變條件驗證、統一錯誤處理與不當標準輸出
+- **修復結果**：`TokenBucket` 與各 CommandService 已補齊完整邊界驗證，新增模組隔離 `FlowControlExceptionHandler`（400/404/409/429），核心類別全面改用 SLF4J（僅測試用模擬外呼示範類 `SampleExternalApiApplicationService` 依需求保留 `System.out.println`）。
 - **位置**：
   - `src/main/java/com/example/demo/infrastructure/persistence/bucket/entity/TokenBucket.java`（L95–L118）
   - `src/main/java/com/example/demo/application/service/TokenBucketCommandService.java`（L21）
@@ -262,7 +280,8 @@
 
 ---
 
-### TEST-01：缺乏單元測試、整合測試與多執行緒併發驗證
+### ✅ TEST-01：缺乏單元測試、整合測試與多執行緒併發驗證
+- **修復結果**：已建立 H2 隔離測試環境（`application-test.properties`）與 9 類共 **40 支 Gherkin BDD 測試**（涵蓋 30 執行緒高併發扣減、CAS 併發補水、動態調參、動態排程同步、批次削峰、OpenAPI 與示範 API），全數 `BUILD SUCCESS`。
 - **位置**：`src/test/java/com/example/demo/TokenBucketModuleApplicationTests.java`
 - **問題說明**：
   - 目前僅有預設空的 `contextLoads()`，且無隔離測試設定（如 H2 / Testcontainers），未啟動本機 MSSQL 時連專案測試都無法執行。
