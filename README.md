@@ -1,12 +1,18 @@
-# Token Bucket Module（分散式令牌桶流量控制模組）
+# 分散式令牌桶「流量調節器」與削峰填谷模組（Token Bucket Module）
+
+![Java](https://img.shields.io/badge/Java-21-ED8B00)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.5.7-6DB33F)
+![Scheduler](https://img.shields.io/badge/Scheduler-Quartz-007EC6)
+![Database](https://img.shields.io/badge/Database-MSSQL%20%2F%20H2-CC2927)
+![Architecture](https://img.shields.io/badge/Architecture-Hexagonal%20%2F%20Pull%20Mode-800080)
+![API Docs](https://img.shields.io/badge/API%20Docs-SpringDoc%20OpenAPI%203-007EC6)
+![Tests](https://img.shields.io/badge/Tests-40%20%2F%2040%20Passing-4C1)
 
 ## Description
 
 `token-bucket-module` 是一個基於 **令牌桶演算法（Token Bucket）** 與 **Pull 拉取消費模式** 打造的分散式流量控制與削峰填谷基礎設施模組（不含特定業務 Domain 邏輯）。本專案既可獨立啟動進行 API 與排程驗證，亦可作為可移植模組無痛嵌入各 Spring Boot 微服務，同時滿足「**外對內保護自身服務**」與「**內對外保護下游外部 API**」兩種情境，並透過資料庫原子操作、分散式鎖與動態排程表，在多節點環境下達成高併發安全、超量不丟單與免重啟彈性調參。
 
 > **一句話介紹**：可無痛移植進微服務的分散式「**流量調節器**」——對內防止瞬間流量壓垮系統、對外控制呼叫外部 API 的速率避免打爆合作廠商，支援**超量排隊不丟單、多節點併發安全、免重啟調速與排程動態管理**。
->
-> `OpenJDK 21` · `Spring Boot 3.5.7` · `MSSQL / H2` · `Quartz` · `OpenAPI 3 (Swagger UI)` · `40 / 40 BDD Tests Passing`
 
 ---
 
