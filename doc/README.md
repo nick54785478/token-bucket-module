@@ -17,7 +17,7 @@
 | **測試與驗證** | [測試與驗證總入口](testing/README.md) | 測試環境開關、Swagger UI、預設排程總覽、管理／測試 API 速查表與各測試指南導覽 |
 | **測試與驗證** | [單筆 `@FlowControl` AOP 測試指南](testing/aop-flow-control-test-guide.md) | `TC-01` ~ `TC-06` 手動 `curl` 驗證腳本（放行、入隊、Pull 重播、異常回補、`DEAD` 隔離與監控邊界） |
 | **測試與驗證** | [外部 API 純入隊削峰測試指南](testing/external-api-queue-first-test-guide.md) | 外部 API 純入隊削峰（Queue-First）測試服務、動態排程註冊 API Request/Response 與端對端 FIFO 驗證步驟 |
-| **測試與驗證** | [自動化測試套件說明](testing/automated-test-suite.md) | H2 隔離環境 `./mvnw clean test` 執行指令與 9 類 / 40 支自動化測試覆蓋矩陣 |
+| **測試與驗證** | [自動化測試套件說明](testing/automated-test-suite.md) | H2 隔離環境 `./mvnw clean test` 執行指令與 9 類 / 41 支自動化測試覆蓋矩陣 |
 | **問題追蹤** | [Bug 與潛在風險盤點清單](bug/bug-and-risk-checklist.md) | 原始碼 18 項 Bug、分散式風險與模組化缺口之完整盤點與結案紀錄 |
 | **演進規劃** | [功能演進 Backlog](planning/backlog.md) | 記錄後續待排期項目（`BL-01` 多節點排程同步、`BL-02` 動態調參與尖峰／離峰切換、`BL-03` 排程開關、`BL-04` 批次入隊與 Queue-First 削峰） |
 | **演進規劃** | [動態調整 TokenBucket 參數設計規格](planning/dynamic-bucket-tuning-spec.md) | 詳解高峰縮容／離峰擴容、動態調整補發間隔、原子更新 SQL 與時段自動切換規則設計 |

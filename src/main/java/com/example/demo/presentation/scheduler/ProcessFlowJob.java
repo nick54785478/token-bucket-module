@@ -75,6 +75,8 @@ public class ProcessFlowJob implements Job {
 			return;
 		}
 
+		log.info("[ProcessFlowJob][TRIGGER] 開始單桶維護排程 jobKey={}, bucketName={}, fireTime={}",
+				context.getJobDetail().getKey(), bucketName, context.getFireTime());
 		maintainBucket(bucketName);
 	}
 
@@ -101,9 +103,13 @@ public class ProcessFlowJob implements Job {
 
 		boolean locked = acquireDistributedLockSafely(bucketName, ownerId, lockTtl);
 		if (!locked) {
+			log.info("[ProcessFlowJob][LOCK-SKIP] 未取得分散式鎖（他節點維護中），跳過本輪 bucketName={}, ownerId={}",
+					bucketName, ownerId);
 			return false;
 		}
 
+		log.info("[ProcessFlowJob][LOCK-OK] 已取得分散式鎖，開始執行維護 bucketName={}, ownerId={}, lockTtlSeconds={}",
+				bucketName, ownerId, lockTtl.toSeconds());
 		try {
 			// 於鎖內執行純 DB 短交易維護（回收卡死請求 + 依間隔原子補發 Token）
 			tokenBucketCommandService.maintainBucket(bucketName);
@@ -111,7 +117,7 @@ public class ProcessFlowJob implements Job {
 		} finally {
 			// 確保不論維護是否成功皆立即釋放鎖（僅刪除符合 ownerId 之紀錄）
 			distributeLockManagerPort.releaseLock(bucketName, ownerId);
-			log.debug("[ProcessFlowJob] 已釋放分散式鎖 bucketName={}, ownerId={}", bucketName, ownerId);
+			log.debug("[ProcessFlowJob][LOCK-RELEASE] 已釋放分散式鎖 bucketName={}, ownerId={}", bucketName, ownerId);
 		}
 	}
 

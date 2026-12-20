@@ -108,7 +108,7 @@ GO
 
 ### 3. Cron 頻率與 `token_bucket.refill_interval_minutes` 的節奏配合
 - 維護排程（`BUCKET_MAINTAIN`）的 `cron_expression` 頻率建議**小於或等於**該桶的 `refill_interval_minutes`（例如統一維持每 1 分鐘 `0 0/1 * * * ?`）。
-- 若 `refill_interval_minutes = 1` 但 Cron 設為每 5 分鐘執行，因底層補發支援跨區間補齊，會呈現「每 5 分鐘一次補 5 倍量」的突發效果而非平滑補水。
+- 若 `refill_interval_minutes = 1` 但 Cron 設為每 2 或 5 分鐘執行，底層補發達標後**單次固定僅補 1 份 `refillAmount`**（不跨區間倍數暴衝），實際補水節奏將以較慢的 Cron 為準，同時管理服務於建立／更新時會輸出 `WARN` 提醒對齊兩者設定。
 
 ---
 

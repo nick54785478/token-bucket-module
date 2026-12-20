@@ -6,7 +6,7 @@
 ![Database](https://img.shields.io/badge/Database-MSSQL%20%2F%20H2-CC2927)
 ![Architecture](https://img.shields.io/badge/Architecture-Hexagonal%20%2F%20Pull%20Mode-800080)
 ![API Docs](https://img.shields.io/badge/API%20Docs-SpringDoc%20OpenAPI%203-007EC6)
-![Tests](https://img.shields.io/badge/Tests-40%20%2F%2040%20Passing-4C1)
+![Tests](https://img.shields.io/badge/Tests-41%20%2F%2041%20Passing-4C1)
 
 ## Description
 
@@ -67,7 +67,7 @@ flowchart LR
 | **排程引擎** | Quartz Scheduler | `RAMJobStore` + 資料庫動態排程表差異同步、`@DisallowConcurrentExecution`、`DoNothing` Misfire 防護 |
 | **API 文件** | SpringDoc OpenAPI 3 | `2.8.17`（Swagger UI `/swagger-ui.html`、`/v3/api-docs`，5 組自動去重排序 Tag） |
 | **序列化與工具** | Jackson / Commons Lang3 / Lombok | 透過 `PayloadSerializerPort` 隔離宿主 `ObjectMapper`；含 `spring-boot-configuration-processor` |
-| **測試驗證** | JUnit 5 / MockMvc / AssertJ | 40 支 Gherkin BDD 單元與整合測試（涵蓋高併發扣減、CAS 補水、批次削峰與動態排程同步） |
+| **測試驗證** | JUnit 5 / MockMvc / AssertJ | 41 支 Gherkin BDD 單元與整合測試（涵蓋高併發扣減、CAS 平滑補水、批次削峰與動態排程同步） |
 
 ### 架構與接入重點
 
@@ -92,7 +92,7 @@ flowchart LR
 # 1. 免安裝資料庫，直接啟動本機 H2 模式體驗 Swagger UI（http://localhost:8080/swagger-ui.html）
 .\mvnw.cmd spring-boot:run -Dspring-boot.run.profiles=local
 
-# 2. 執行全部 40 支自動化測試（H2 隔離環境，Linux/macOS 請改用 ./mvnw）
+# 2. 執行全部 41 支自動化測試（H2 隔離環境，Linux/macOS 請改用 ./mvnw）
 .\mvnw.cmd clean test
 ```
 

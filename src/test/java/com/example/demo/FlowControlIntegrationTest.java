@@ -38,6 +38,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import com.example.demo.application.annotation.FlowControl;
 import com.example.demo.application.annotation.FlowControl.OverflowStrategy;
@@ -114,6 +115,9 @@ class FlowControlIntegrationTest {
 
 	@Autowired
 	private Clock clock;
+
+	@Autowired
+	private TransactionTemplate transactionTemplate;
 
 	@BeforeEach
 	void setUp() {
@@ -578,6 +582,35 @@ class FlowControlIntegrationTest {
 				.isInstanceOf(IllegalArgumentException.class);
 		assertThatThrownBy(() -> tokenBucketCommandService.claimQueuedRequests("flow-control", -5))
 				.isInstanceOf(IllegalArgumentException.class);
+	}
+
+	/**
+	 * <pre>
+	 * Feature: 定時補水平滑化（取消跨區間倍數暴衝）
+	 *   Scenario: 當距離上次補發已超過多個區間（例如慢 Cron 或停機恢復）時，單次補發僅補 1 份 refillAmount
+	 *     Given 一個 capacity=50、refillIntervalMinutes=1、refillAmount=2、tokenCount=0 且 lastRefillTime 為 10 分鐘前的令牌桶
+	 *     When 呼叫 fillTokensByInterval 補發一次，再立即重複呼叫一次
+	 *     Then 第一次僅平穩補發 2 枚（絕不跨區間補 20 枚），第二次因剛更新 lastRefillTime 而維持 2 枚不重複補發
+	 * </pre>
+	 */
+	@Test
+	void shouldRefillExactlyOneBatchWithoutCatchUpBurstWhenMultipleIntervalsElapsed() {
+		tokenBucketManagerPort.generateTokenBucket("smooth-refill", "ExternalApi", 0, 50, 1, 2);
+
+		// 模擬 10 分鐘前曾補水（例如排程暫停 10 分鐘後恢復，或 Cron 設為每 2 分鐘觸發）
+		Instant tenMinutesAgo = Instant.now(clock).minusSeconds(600);
+		transactionTemplate.executeWithoutResult(
+				status -> tokenBucketRepository.refillFirstTimeCas("smooth-refill", 2, tenMinutesAgo));
+		tokenBucketManagerPort.clearTokens("smooth-refill");
+		assertThat(tokenBucketManagerPort.getAvailableTokenCount("smooth-refill")).isEqualTo(0);
+
+		// 單次達標應固定僅補 1 份 refillAmount（2 枚），不依經過區間倍數暴衝成 20 枚
+		tokenBucketManagerPort.fillTokensByInterval("smooth-refill");
+		assertThat(tokenBucketManagerPort.getAvailableTokenCount("smooth-refill")).isEqualTo(2);
+
+		// 立即再次呼叫應因未達下一輪間隔而維持 2 枚
+		tokenBucketManagerPort.fillTokensByInterval("smooth-refill");
+		assertThat(tokenBucketManagerPort.getAvailableTokenCount("smooth-refill")).isEqualTo(2);
 	}
 
 	@TestConfiguration

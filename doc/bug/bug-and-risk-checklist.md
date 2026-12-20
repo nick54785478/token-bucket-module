@@ -3,7 +3,7 @@
 > **模組定位**：可嵌入子專案使用的**分散式流量控制附加模組**（支援「外對內」保護自身 API 與「內對外」保護下游外部 API，不以業務 Domain 專案角度評估）  
 > **盤點範圍**：`token-bucket-module` 完整原始碼、設定檔與測試  
 > **更新日期**：2026-12-20  
-> **複查結案狀態**：**17 / 18 項已完全修復並由 40 支 BDD 自動化測試驗證通過**；僅 `OPS-01` 保留本機 MSSQL 開發用環境變數預設值（索引與雙資料庫相容均已修復）
+> **複查結案狀態**：**17 / 18 項已完全修復並由 41 支 BDD 自動化測試驗證通過**；僅 `OPS-01` 保留本機 MSSQL 開發用環境變數預設值（索引與雙資料庫相容均已修復）
 
 ---
 
@@ -28,7 +28,7 @@
 | **MOD-02** | P1 | 雙向限流擴充 | 切入點、桶名、請求型別與排程重送皆硬編碼，無法支援多桶與外對內／內對外雙向掛載 | `FlowControlAspect.java`、`ProcessFlowJob.java`、`FlowScheduleSynchronizer.java`、`PullConsumerJob.java` | ✅ 已修復 |
 | **OPS-01** | P2 | 安全性／DB 效能 | 設定檔含明碼帳密與 `ddl-auto=update`；高度綁定 MSSQL 原生語法且缺關鍵索引 | `application.properties`、`schema-mssql.sql`、`QueuedRequest.java`、`RequestQueueRepository.java` | ⚠️ 核心已修（本機預設值保留） |
 | **OPS-02** | P2 | 健壯性／觀測性 | 缺少參數邊界驗證與統一例外處理、多處混用 `System.out.println` | `TokenBucket.java`、`FlowControlExceptionHandler.java` | ✅ 已修復 |
-| **TEST-01** | P2 | 測試品質 | 缺乏任何單元／整合測試與併發驗證，且無隔離測試環境設定 | `src/test/**`（40 支 Gherkin BDD 測試） | ✅ 已修復 |
+| **TEST-01** | P2 | 測試品質 | 缺乏任何單元／整合測試與併發驗證，且無隔離測試環境設定 | `src/test/**`（41 支 Gherkin BDD 測試） | ✅ 已修復 |
 
 ---
 
@@ -172,7 +172,7 @@
 ---
 
 ### ✅ DIST-02：排程週期漂移漏補 Token 與跨節點時鐘基準不一致
-- **修復結果**：全模組統一注入 UTC `Clock`，導入 `refill-tolerance-seconds`（預設 5 秒）誤差容許、多區間補齊與 `last_refill_time` CAS 防重複補發。
+- **修復結果**：全模組統一注入 UTC `Clock`，導入 `refill-tolerance-seconds`（預設 5 秒）誤差容許、單次固定補 1 份平滑補水（防停機暴衝）與 `last_refill_time` CAS 防重複補發。
 - **位置**：
   - `src/main/java/com/example/demo/config/registration/ScheduleJobRegistrar.java`（L54–L55）
   - `src/main/java/com/example/demo/infrastructure/adapter/TokenBucketManagerAdapter.java`（L179–L190）
@@ -281,7 +281,7 @@
 ---
 
 ### ✅ TEST-01：缺乏單元測試、整合測試與多執行緒併發驗證
-- **修復結果**：已建立 H2 隔離測試環境（`application-test.properties`）與 9 類共 **40 支 Gherkin BDD 測試**（涵蓋 30 執行緒高併發扣減、CAS 併發補水、動態調參、動態排程同步、批次削峰、OpenAPI 與示範 API），全數 `BUILD SUCCESS`。
+- **修復結果**：已建立 H2 隔離測試環境（`application-test.properties`）與 9 類共 **41 支 Gherkin BDD 測試**（涵蓋 30 執行緒高併發扣減、CAS 併發補水、平滑補水防暴衝、動態調參、動態排程同步、批次削峰、OpenAPI 與示範 API），全數 `BUILD SUCCESS`。
 - **位置**：`src/test/java/com/example/demo/TokenBucketModuleApplicationTests.java`
 - **問題說明**：
   - 目前僅有預設空的 `contextLoads()`，且無隔離測試設定（如 H2 / Testcontainers），未啟動本機 MSSQL 時連專案測試都無法執行。

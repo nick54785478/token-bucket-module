@@ -225,6 +225,9 @@ public class RequestQueueManagerAdapter implements RequestQueueManagerPort {
 		requestQueueRepository.findById(requestId).ifPresent(entity -> {
 			entity.markError(errorMessage, Instant.now(clock));
 			requestQueueRepository.save(entity);
+			log.warn("[Queue][MARK-FAILED] 排隊請求標記失敗 uuid={}, bucketName={}, status={}, retryCount={}/{}, error={}",
+					entity.getUuid(), entity.getBucketName(), entity.getStatus(),
+					entity.getRetryCount(), entity.getMaxRetries(), errorMessage);
 		});
 	}
 

@@ -183,7 +183,12 @@ public class TokenBucketManagerAdapter implements TokenBucketManagerPort {
 		if (bucketName == null || bucketName.isBlank() || fillAmount == null || fillAmount <= 0) {
 			return;
 		}
-		tokenBucketRepository.refillTokensAtomically(bucketName, fillAmount, Instant.now(clock));
+		Instant now = Instant.now(clock);
+		int updated = tokenBucketRepository.refillTokensAtomically(bucketName, fillAmount, now);
+		if (updated > 0) {
+			log.info("[TokenBucket][REFILL-MANUAL] 手動補充 Token 完成 bucketName={}, requestedAmount={}, now={}",
+					bucketName, fillAmount, now);
+		}
 	}
 
 	/**
@@ -195,7 +200,11 @@ public class TokenBucketManagerAdapter implements TokenBucketManagerPort {
 		if (bucketName == null || bucketName.isBlank() || restoreAmount <= 0) {
 			return;
 		}
-		tokenBucketRepository.restoreTokensAtomically(bucketName, restoreAmount);
+		int updated = tokenBucketRepository.restoreTokensAtomically(bucketName, restoreAmount);
+		if (updated > 0) {
+			log.info("[TokenBucket][TOKEN-RESTORE] 回補 Token 完成（不異動 lastRefillTime）bucketName={}, restoreAmount={}",
+					bucketName, restoreAmount);
+		}
 	}
 
 	/**
@@ -281,10 +290,12 @@ public class TokenBucketManagerAdapter implements TokenBucketManagerPort {
 
 		TokenBucket bucket = tokenBucketRepository.findByBucketName(bucketName).orElse(null);
 		if (bucket == null || bucket.getRefillAmount() == null || bucket.getRefillAmount() <= 0) {
+			log.info("[TokenBucket][REFILL-SKIP] 桶不存在或 refillAmount<=0，略過補發 bucketName={}, refillAmount={}",
+					bucketName, bucket == null ? null : bucket.getRefillAmount());
 			return;
 		}
 		if (bucket.getRefillIntervalMinutes() == null || bucket.getRefillIntervalMinutes() <= 0) {
-			log.warn("[TokenBucket] refillIntervalMinutes 設定異常，略過補發 bucketName={}", bucketName);
+			log.warn("[TokenBucket][REFILL-SKIP] refillIntervalMinutes 設定異常，略過補發 bucketName={}", bucketName);
 			return;
 		}
 
@@ -294,10 +305,14 @@ public class TokenBucketManagerAdapter implements TokenBucketManagerPort {
 		if (lastRefillTime == null) {
 			int updated = tokenBucketRepository.refillFirstTimeCas(bucketName, bucket.getRefillAmount(), now);
 			if (updated > 0) {
-				log.debug("[TokenBucket] 初次 CAS 補發 Token 完成 bucketName={}, added={}",
-						bucketName, bucket.getRefillAmount());
+				int afterEstimate = Math.min(bucket.getCapacity(),
+						(bucket.getTokenCount() == null ? 0 : bucket.getTokenCount()) + bucket.getRefillAmount());
+				log.info("[TokenBucket][REFILL-FIRST] 初次 CAS 補發完成 bucketName={}, beforeTokens={}, added={}, "
+								+ "afterTokensEstimate={}, capacity={}, refillIntervalMinutes={}, refillAmount={}, now={}",
+						bucketName, bucket.getTokenCount(), bucket.getRefillAmount(), afterEstimate,
+						bucket.getCapacity(), bucket.getRefillIntervalMinutes(), bucket.getRefillAmount(), now);
 			} else {
-				log.debug("[TokenBucket] 初次補發已被其他節點搶先完成，略過重複補發 bucketName={}", bucketName);
+				log.info("[TokenBucket][REFILL-CAS-MISS] 初次補發已被其他節點搶先完成，略過重複補發 bucketName={}", bucketName);
 			}
 			return;
 		}
@@ -307,21 +322,29 @@ public class TokenBucketManagerAdapter implements TokenBucketManagerPort {
 		long elapsedSeconds = Duration.between(lastRefillTime, now).getSeconds();
 
 		if (elapsedSeconds + toleranceSeconds < intervalSeconds) {
-			log.debug("[TokenBucket] 尚未達補發間隔 bucketName={}, elapsedSeconds={}, intervalSeconds={}",
-					bucketName, elapsedSeconds, intervalSeconds);
+			log.info("[TokenBucket][REFILL-WAIT] 尚未達補發間隔 bucketName={}, currentTokens={}, capacity={}, "
+							+ "refillIntervalMinutes={}, lastRefillTime={}, now={}, elapsedSeconds={}, toleranceSeconds={}, intervalSeconds={}",
+					bucketName, bucket.getTokenCount(), bucket.getCapacity(), bucket.getRefillIntervalMinutes(),
+					lastRefillTime, now, elapsedSeconds, toleranceSeconds, intervalSeconds);
 			return;
 		}
 
-		long elapsedIntervals = Math.max(1L, (elapsedSeconds + toleranceSeconds) / intervalSeconds);
-		long rawToAdd = elapsedIntervals * bucket.getRefillAmount();
-		int tokensToAdd = (int) Math.min(bucket.getCapacity(), rawToAdd);
+		// 單次達標固定僅補發 1 份 refillAmount（取消跨區間倍數補齊，防止慢 Cron 或排程暫停恢復後瞬間灌滿桶打爆外部 API）
+		int tokensToAdd = Math.min(bucket.getCapacity(), bucket.getRefillAmount());
 
 		int updated = tokenBucketRepository.refillByIntervalCas(bucketName, tokensToAdd, now, lastRefillTime);
 		if (updated > 0) {
-			log.debug("[TokenBucket] 定時 CAS 補發完成 bucketName={}, intervals={}, added={}",
-					bucketName, elapsedIntervals, tokensToAdd);
+			int afterEstimate = Math.min(bucket.getCapacity(),
+					(bucket.getTokenCount() == null ? 0 : bucket.getTokenCount()) + tokensToAdd);
+			log.info("[TokenBucket][REFILL-OK] 定時 CAS 補發完成（單次固定補 1 份）bucketName={}, beforeTokens={}, added={}, "
+							+ "afterTokensEstimate={}, capacity={}, refillIntervalMinutes={}, refillAmount={}, "
+							+ "elapsedSeconds={}, toleranceSeconds={}, lastRefillTime={}, now={}",
+					bucketName, bucket.getTokenCount(), tokensToAdd, afterEstimate, bucket.getCapacity(),
+					bucket.getRefillIntervalMinutes(), bucket.getRefillAmount(),
+					elapsedSeconds, toleranceSeconds, lastRefillTime, now);
 		} else {
-			log.debug("[TokenBucket] 定時補發 CAS 比對未命中（已由其他節點更新），略過重複補發 bucketName={}", bucketName);
+			log.info("[TokenBucket][REFILL-CAS-MISS] 定時補發 CAS 比對未命中（已由其他節點更新），略過重複補發 bucketName={}, expectedLastRefillTime={}",
+					bucketName, lastRefillTime);
 		}
 	}
 

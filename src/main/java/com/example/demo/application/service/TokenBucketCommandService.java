@@ -140,7 +140,8 @@ public class TokenBucketCommandService {
 		// 4. 原子批次扣減 Token，並嚴格依據「實際成功扣除數」裁切認領筆數（防即時流量併發搶走造成超額放行）
 		int actualAcquired = tokenBucketManagerPort.acquireTokens(bucketName, candidates.size());
 		if (actualAcquired <= 0) {
-			log.debug("[TokenBucketCommandService] Token 已被即時流量消耗完畢，本輪不認領佇列請求 bucketName={}", bucketName);
+			log.info("[TokenBucketCommandService][CLAIM-CONTENDED] Token 已被即時流量或他節點消耗完畢，本輪不認領 bucketName={}, availableBefore={}, candidates={}",
+					bucketName, availableTokens, candidates.size());
 			return Collections.emptyList();
 		}
 
@@ -150,8 +151,9 @@ public class TokenBucketCommandService {
 				.toList();
 
 		List<QueuedRequestGottenResult> claimed = requestQueueManagerPort.markProcessing(claimedIds);
-		log.debug("[TokenBucketCommandService] 已認領 {} 筆佇列請求並標記為 PROCESSING，bucketName={}, pollLimit={}",
-				claimed.size(), bucketName, pollLimit);
+		log.info("[TokenBucketCommandService][CLAIM-OK] 已認領佇列請求並標記 PROCESSING bucketName={}, "
+						+ "availableTokens={}, effectiveMaxBatchSize={}, pollLimit={}, candidates={}, actualAcquired={}, claimedCount={}",
+				bucketName, availableTokens, effectiveMaxBatchSize, pollLimit, candidates.size(), actualAcquired, claimed.size());
 		return claimed;
 	}
 

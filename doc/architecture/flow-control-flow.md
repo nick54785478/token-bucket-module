@@ -179,7 +179,7 @@ stateDiagram-v2
 | **排程補發同時被即時流量搶走 Token** | 嚴格比對 `acquireTokens` 實際扣得筆數裁切認領清單，絕不超額放行 | `TokenBucketCommandService.claimQueuedRequests` |
 | **消費節點處理到一半當機** | `processing_started_at` 超過 `processingTimeoutSeconds` 自動回收為 `PENDING` | `RequestQueueRepository.recoverTimedOutProcessingRequests` |
 | **有毒請求（Poison Pill）無限失敗餓死佇列** | 累計 `retry_count`，達 `max_retries` 轉為 `DEAD` 隔離 | `QueuedRequest.markError` |
-| **多節點時鐘偏移與排程抖動漏補** | 全面統一 UTC `Clock` + `refill-tolerance-seconds` 誤差容許與多區間補齊 | `TokenBucketManagerAdapter.fillTokensByInterval` |
+| **多節點時鐘偏移與排程抖動漏補／暫停暴衝** | 全面統一 UTC `Clock` + `refill-tolerance-seconds` 誤差容許 + 達標單次固定補 1 份 `refillAmount`（防停機或慢 Cron 暴衝） | `TokenBucketManagerAdapter.fillTokensByInterval` |
 | **多節點同時啟動建出重複桶** | `token_bucket.bucket_name` 設 `UNIQUE` 約束 + 擷取唯一鍵衝突 | `TokenBucket`、`TokenBucketManagerAdapter.generateTokenBucket` |
 
 ---

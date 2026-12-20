@@ -6,7 +6,7 @@
 
 ## [BL-01] 動態排程表與多節點差異同步激活（`flow_control_schedule` + `ScheduleSyncJob`）
 
-- **狀態**：`✅ 已實作`（已落地；目前全量測試 40 / 40 通過）
+- **狀態**：`✅ 已實作`（已落地；目前全量測試 41 / 41 通過）
 - **優先度**：中（解決多節點免重啟熱新增／調整／啟停排程需求）
 - **詳細設計規格**：[dynamic-schedule-table-spec.md](dynamic-schedule-table-spec.md)
 - **適用前提**：分散式多節點環境採用 Quartz 記憶體模式（`RAMJobStore`，未建置 `QRTZ_*` 叢集表），且希望免重啟即可跨節點生效。
@@ -40,7 +40,7 @@
 
 ## [BL-04] 程式化批次入隊、批次分流與 Queue-First 削峰入口
 
-- **狀態**：`✅ 已實作`（已落地；目前全量測試 40 / 40 通過）
+- **狀態**：`✅ 已實作`（已落地；目前全量測試 41 / 41 通過）
 - **優先度**：高（解除 `@FlowControl` AOP 逐筆寫入限制，避免批次與高併發場景耗盡 DB 連線池）
 - **詳細設計規格**：[batch-and-queue-first-ingestion-spec.md](batch-and-queue-first-ingestion-spec.md)
 - **核心重點**：

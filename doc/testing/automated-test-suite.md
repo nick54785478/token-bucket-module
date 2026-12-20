@@ -7,7 +7,7 @@
 ## 一、執行指令
 
 ```bash
-# Linux / macOS：執行全套測試（共 9 類 / 40 支測試）
+# Linux / macOS：執行全套測試（共 9 類 / 41 支測試）
 ./mvnw clean test
 
 # Windows PowerShell：執行全套測試
@@ -21,14 +21,14 @@
 
 ---
 
-## 二、測試類別覆蓋矩陣（共 40 支）
+## 二、測試類別覆蓋矩陣（共 41 支）
 
 | 測試類別 | 測試數 | 涵蓋情境 |
 | --- | :---: | --- |
 | `TokenBucketModuleApplicationTests` | 1 | Spring Boot 自動裝配上下文啟動驗證 |
 | `TokenBucketEntityTest` | 4 | 令牌桶參數邊界檢核、容量上限／回補保護、`QueuedRequest` 狀態機／`DEAD` 隔離與 `DONE`/`DEAD` 保留 `processingStartedAt` 驗證 |
 | `UtilClassesTest` | 3 | `DateTransformUtil` 24h 格式與解析、`TokenBucketAssembler` 原生組裝、`JacksonPayloadSerializerAdapter`（Java 8 時間、未知欄位容忍、型別安全與不污染宿主 `ObjectMapper`） |
-| `FlowControlIntegrationTest` | 11 | AOP 排隊／可選 429 拒絕／例外回補、分散式鎖搶佔／清理、Pull 消費與超時回收、30 執行緒高併發扣減、監控 API、Per-Bucket 獨立排程隔離、Misfire `DoNothing`、Pull `maxBatchSize` 批次上限 |
+| `FlowControlIntegrationTest` | 12 | AOP 排隊／可選 429 拒絕／例外回補、分散式鎖搶佔／清理、Pull 消費與超時回收、30 執行緒高併發扣減、監控 API、Per-Bucket 獨立排程隔離、Misfire `DoNothing`、Pull `maxBatchSize` 批次上限、單次固定補 1 份平滑補水（防跨區間暴衝） |
 | `BatchFlowControlIntegrationTest` | 4 | Queue-First 批次入隊（不碰 `token_bucket` 熱點列與嚴格 FIFO）、批次分流（部分／歸零／充足配額）、配額退還與模組關閉透傳 |
 | `SampleFlowControlApiTest` | 3 | `/sample/flow-control/*` 單筆 AOP 示範 API（200 / 202 / 500 異常回補、手動補水／清空、`consume-now`、歷程查詢），以及外部 API 純入隊削峰（建桶 → 雙排程註冊 → 批次純入隊 → 分輪 Pull 依 FIFO 模擬外呼）端對端驗證 |
 | `TokenBucketAdminApiTest` | 7 | `/flow-control/buckets/**` DB 建立（201）／防重（409）／刪除（200/404）、動態調參（硬／軟縮容、擴容）、手動補水／清空／清單、安全護欄 400、404 與併發原子性 |

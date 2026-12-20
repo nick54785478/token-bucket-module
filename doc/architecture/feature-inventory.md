@@ -2,7 +2,7 @@
 
 > **模組定位**：可獨立啟動驗證、亦可無痛移植至各微服務使用的分散式流量控制基礎設施模組（無 Domain Layer，支援保護外部 API 與保護內部服務，採 Pull 拉取消費模式）  
 > **盤點日期**：2026-12-20  
-> **目前測試狀態**：40 / 40 通過（H2 隔離環境，含高併發、多桶排程隔離、Misfire 防護、Pull 批次上限、批次入隊與 Queue-First 分流、DB 驅動建刪／動態調參管理 API、動態排程表與 `ScheduleSyncJob` 差異同步／`PULL_CONSUMER` 白名單／init SQL 冪等載入／交易回滾防護、外部 API 純入隊削峰示範、`processing_started_at` 終態保留、OpenAPI 5 組有序 Tag 規格與示範測試 API 端對端測試）
+> **目前測試狀態**：41 / 41 通過（H2 隔離環境，含高併發、多桶排程隔離、Misfire 防護、單次固定補 1 份平滑補水防暴衝、Pull 批次上限、批次入隊與 Queue-First 分流、DB 驅動建刪／動態調參管理 API、動態排程表與 `ScheduleSyncJob` 差異同步／`PULL_CONSUMER` 白名單／init SQL 冪等載入／交易回滾防護、外部 API 純入隊削峰示範、`processing_started_at` 終態保留、OpenAPI 5 組有序 Tag 規格與示範測試 API 端對端測試）
 
 ---
 
@@ -11,13 +11,13 @@
 | 編號 | 功能域 | 核心能力摘要 | 主要入口／介面 | 狀態 |
 | --- | --- | --- | --- | :---: |
 | **F-01** | 宣告式雙向限流（AOP） | 支援外對內／內對外方法攔截、排隊或 429 拒絕、異常自動回補 Token | `@FlowControl`、`FlowControlAspect` | 已實作 |
-| **F-02** | 分散式令牌桶管理 | 多桶冪等初始化、DB 原子扣減／回補／定時多區間補發、容量上限保護 | `TokenBucketManagerPort`、`TokenBucketManagerAdapter` | 已實作 |
+| **F-02** | 分散式令牌桶管理 | 多桶冪等初始化、DB 原子扣減／回補／定時單份平滑補發（防停機暴衝）、容量上限保護 | `TokenBucketManagerPort`、`TokenBucketManagerAdapter` | 已實作 |
 | **F-03** | 請求佇列、批次入隊與 Pull 消費 | 單筆／JDBC Batch 批次入隊（Queue-First 與批次分流）、嚴格 FIFO 行級鎖配額認領、超時回收與 `DEAD` 隔離 | `TokenBucketCommandService`、`RequestQueueManagerPort` | 已實作 |
 | **F-04** | 資料庫分散式鎖 | 兩階段 `REQUIRES_NEW` 搶鎖（優先搶佔過期鎖）、防誤刪釋放、過期鎖定期清理 | `DistributeLockManagerPort`、`DistributeLockManagerAdapter` | 已實作 |
 | **F-05** | Per-Bucket 獨立與動態同步排程 | `flow_control_schedule` 排程表 + `ScheduleSyncJob`（無分散式鎖 Diff-Only 同步）、Misfire `DoNothing`、單桶隔離維護 | `ScheduleJobRegistrar`、`FlowScheduleSynchronizer`、`ScheduleSyncJob`、`ProcessFlowJob` | 已實作 |
 | **F-06** | 即時監控、維運控制與例外處理 | 監控查詢、DB 建刪桶、動態調參、動態排程 CRUD／啟停／立即同步 API；統一 400 / 404 / 409 / 429 回應 | `TokenBucketController`、`TokenBucketAdminController`、`FlowScheduleAdminController` | 已實作 |
 | **F-07** | 自動裝配與可移植設定 | Spring Boot Auto-Configuration 條件退讓、全外部化配置、MSSQL/H2 雙模式（4 張表 DDL） | `FlowControlAutoConfiguration`、`FlowControlProperties`、`schema-mssql.sql` | 已實作 |
-| **F-08** | 序列化適配、OpenAPI、示範與測試 | `PayloadSerializerPort` 隔離序列化、SpringDoc OpenAPI 3（5 組有序 Tag）/ Swagger UI、init SQL 與外部 API Queue-First 示範、40 支 Gherkin BDD 測試 | `PayloadSerializerPort`、`OpenApiConfig`、`src/test/**` | 已實作 |
+| **F-08** | 序列化適配、OpenAPI、示範與測試 | `PayloadSerializerPort` 隔離序列化、SpringDoc OpenAPI 3（5 組有序 Tag）/ Swagger UI、init SQL 與外部 API Queue-First 示範、41 支 Gherkin BDD 測試 | `PayloadSerializerPort`、`OpenApiConfig`、`src/test/**` | 已實作 |
 | **BL-01** | 動態排程表 + 多節點差異同步 | `flow_control_schedule` 表 + `ScheduleSyncJob` 跨節點 Diff-Only 對齊（見 [dynamic-schedule-table-spec.md](../planning/dynamic-schedule-table-spec.md)） | `FlowScheduleAdminController`、`ScheduleSyncJob` | 已實作 |
 | **BL-02** | 時段自動調參規則（階段二） | 依 `token_bucket_policy` 自動切換尖峰／離峰規格（見 [dynamic-bucket-tuning-spec.md](../planning/dynamic-bucket-tuning-spec.md)） | 階段一已完成／階段二規劃中 | 進行中 |
 | **BL-03** | 單桶排程啟停開關 | 透過 `flow_control_schedule.enabled` 搭配 `ScheduleSyncJob` 跨節點啟停單桶排程 | `PATCH /flow-control/schedules/{jobName}` | 已實作 |
@@ -55,7 +55,7 @@
   3. **高併發原子扣減**：
      - 單筆扣減 `acquireToken(bucketName)`：單一 DB 原子更新 `WHERE token_count >= 1`，杜絕超扣與負數。
      - 批次扣減 `acquireTokens(bucketName, count)`：依剩餘數動態重試原子扣減，回傳實際扣得數量。
-  4. **定時補發與誤差容許**：`fillTokensByInterval(bucketName)` 統一採用 UTC `Clock`，處理初次 `lastRefillTime == null`、支援 `refill-tolerance-seconds` 防止排程抖動跳輪漏補、支援跨多區間補齊且不超過 `capacity`。
+  4. **定時平滑補發與誤差容許**：`fillTokensByInterval(bucketName)` 統一採用 UTC `Clock`，處理初次 `lastRefillTime == null`、支援 `refill-tolerance-seconds` 防止排程抖動跳輪漏補；達補發門檻時**固定單次僅補 1 份 `refillAmount`**（取消跨區間倍數暴衝，避免慢 Cron 或暫停恢復後瞬間灌滿桶），且不超過 `capacity`。
   5. **直接補發／異常回補／清空／查詢**：提供 `fillTokens`、`restoreTokens`（不改 `lastRefillTime`）、`clearTokens`、`getAvailableTokenCount`、`findByBucketName`、`findAllBucketNames`。
 
 ---
@@ -194,11 +194,11 @@
   - 外部 API 純入隊削峰（Queue-First）示範：`application/shared/dto/sample/SampleExternalApiRequest.java`、`application/service/SampleExternalApiApplicationService.java`、`presentation/scheduler/SampleExternalApiConsumeJob.java`（白名單 `handlerKey = sample-external-api-consume`）
   - 共用介面與端點：`presentation/scheduler/PullConsumerJob.java`、`presentation/rest/SampleFlowControlController.java`
   - 初始化 SQL：`src/main/resources/sql/init-sample-h2.sql`、`src/main/resources/sql/init-sample-mssql.sql`
-- **自動化測試（共 40 支，皆含 Gherkin BDD 規格註解，使用 H2 `application-test.properties` 隔離執行）**：
+- **自動化測試（共 41 支，皆含 Gherkin BDD 規格註解，使用 H2 `application-test.properties` 隔離執行）**：
   - `TokenBucketModuleApplicationTests`（1 支）：Spring Context 自動裝配啟動驗證。
   - `TokenBucketEntityTest`（4 支）：建桶參數邊界檢核、容量上限與回補保護、`QueuedRequest` 狀態機／`DEAD` 隔離與 `DONE`/`DEAD` 保留 `processingStartedAt` 驗證。
   - `UtilClassesTest`（3 支）：日期解析與 24h 格式、`TokenBucketAssembler` 原生組裝、`JacksonPayloadSerializerAdapter` Java 8 時間往返／未知欄位容忍／型別安全檢查／不污染宿主 `ObjectMapper`。
-  - `FlowControlIntegrationTest`（11 支）：AOP 排隊不放行、AOP 拒絕與例外回補、初次補發與空桶防呆、分散式鎖互斥與過期搶佔清理、Pull 拉取與 `classType` 反序列化及死信隔離、維護與拉取分離驗證、30 執行緒高併發原子扣減、`/flow-control/monitor` 總數與 404 驗證、Per-Bucket 獨立 Quartz Job 註冊與執行隔離、Quartz CronTrigger `MISFIRE_INSTRUCTION_DO_NOTHING` 驗證、Pull `maxBatchSize` 批次上限與非法上限拒絕驗證。
+  - `FlowControlIntegrationTest`（12 支）：AOP 排隊不放行、AOP 拒絕與例外回補、初次補發與空桶防呆、分散式鎖互斥與過期搶佔清理、Pull 拉取與 `classType` 反序列化及死信隔離、維護與拉取分離驗證、30 執行緒高併發原子扣減、`/flow-control/monitor` 總數與 404 驗證、Per-Bucket 獨立 Quartz Job 註冊與執行隔離、Quartz CronTrigger `MISFIRE_INSTRUCTION_DO_NOTHING` 驗證、Pull `maxBatchSize` 批次上限與非法上限拒絕驗證、定時單份平滑補水（多區間經過不暴衝）驗證。
   - `BatchFlowControlIntegrationTest`（4 支）：Queue-First 純入隊不觸碰 `token_bucket` 且嚴格 FIFO 還原、批次分流三種水位邊界（部分／歸零／充足）、`restoreBucketTokens` 上限保護與非法參數檢核、模組總開關關閉時全數透傳不觸碰 DB Port。
   - `SampleFlowControlApiTest`（3 支）：`/sample/flow-control/*` 全套示範測試 API（200 / 202 / 500、手動補水、`consume-now`、歷程查詢），以及外部 API 純入隊削峰（`external-api-sample` 建桶 → `BUCKET_MAINTAIN` / `PULL_CONSUMER` 雙排程註冊 → 批次純入隊不動用 Token → 分輪 Pull 依 FIFO 呼叫 Mock 外呼）端對端驗證。
   - `TokenBucketAdminApiTest`（7 支）：DB 註冊建立（201）／防重（409）／刪除（200/404）、高峰硬縮容與時間窗口重設、高峰軟縮容保留餘量、離峰擴容／手動補水上限保護／清空熔斷／清單查詢、安全護欄 `400` 驗證、查無桶 `404` 驗證、多執行緒併發扣減與動態調參原子性驗證。

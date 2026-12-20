@@ -13,7 +13,7 @@
 | --- | --- |
 | [單筆 `@FlowControl` AOP 限流測試指南](aop-flow-control-test-guide.md) | 驗證 `@FlowControl` 放行、入隊（`202`）、Pull 重播、異常自動回補、`DEAD` 死信隔離、定時補水與監控邊界（`TC-01` ~ `TC-06`） |
 | [外部 API 純入隊削峰測試指南](external-api-queue-first-test-guide.md) | 驗證動態建桶、註冊 `BUCKET_MAINTAIN` + `PULL_CONSUMER` 雙排程、Queue-First 批次入隊（不碰 `token_bucket`）與 FIFO 模擬外呼 |
-| [自動化測試套件說明](automated-test-suite.md) | 免外掛 MSSQL，於 H2 隔離環境執行全套／單檔自動化測試（40 支 Gherkin BDD 測試案例） |
+| [自動化測試套件說明](automated-test-suite.md) | 免外掛 MSSQL，於 H2 隔離環境執行全套／單檔自動化測試（41 支 Gherkin BDD 測試案例） |
 
 ---
 

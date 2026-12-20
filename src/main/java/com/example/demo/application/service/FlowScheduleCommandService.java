@@ -102,6 +102,8 @@ public class FlowScheduleCommandService {
 				.build();
 
 		FlowScheduleGottenResult created = flowScheduleManagerPort.createSchedule(normalized);
+		warnIfMaintainCronSlowerThanBucketRefill(
+				created.jobName(), created.bucketName(), created.jobType(), created.cronExpression());
 		triggerSyncAfterCommit();
 		return created;
 	}
@@ -144,6 +146,10 @@ public class FlowScheduleCommandService {
 
 		FlowScheduleGottenResult updated = flowScheduleManagerPort.updateSchedule(normalized)
 				.orElseThrow(() -> new FlowScheduleNotFoundException(trimmedJobName));
+		if (trimmedCron != null) {
+			warnIfMaintainCronSlowerThanBucketRefill(
+					updated.jobName(), updated.bucketName(), updated.jobType(), updated.cronExpression());
+		}
 		triggerSyncAfterCommit();
 		return updated;
 	}
@@ -219,5 +225,46 @@ public class FlowScheduleCommandService {
 								+ minIntervalSeconds + " 秒（cron: " + cronExpression + "）");
 			}
 		}
+	}
+
+	/**
+	 * 當維護排程（{@link FlowScheduleJobType#BUCKET_MAINTAIN}）的 Cron 觸發間隔長於目標令牌桶的
+	 * {@code refillIntervalMinutes} 時輸出警告日誌，提醒維運實際補水節奏將以較慢的 Cron 為準（單次固定補 1 份，不跨區間暴衝）。
+	 *
+	 * @param jobName        排程名稱
+	 * @param bucketName     綁定的目標令牌桶名稱
+	 * @param jobType        排程任務類型
+	 * @param cronExpression 排程 Cron 表達式
+	 */
+	private void warnIfMaintainCronSlowerThanBucketRefill(
+			String jobName,
+			String bucketName,
+			FlowScheduleJobType jobType,
+			String cronExpression) {
+		if (jobType != FlowScheduleJobType.BUCKET_MAINTAIN) {
+			return;
+		}
+		ScheduleSynchronizerPort synchronizer = scheduleSynchronizerPortProvider.getIfAvailable();
+		if (synchronizer == null || cronExpression == null) {
+			return;
+		}
+		long cronIntervalSeconds = synchronizer.estimateMinIntervalSeconds(cronExpression);
+		if (cronIntervalSeconds == Long.MAX_VALUE) {
+			return;
+		}
+		tokenBucketManagerPort.findByBucketName(bucketName).ifPresent(bucket -> {
+			if (bucket.refillIntervalMinutes() == null || bucket.refillIntervalMinutes() <= 0) {
+				return;
+			}
+			long bucketIntervalSeconds = bucket.refillIntervalMinutes() * 60L;
+			if (cronIntervalSeconds > bucketIntervalSeconds) {
+				log.warn("[FlowScheduleCommandService] 維護排程 Cron 間隔（{}s）長於令牌桶 refillIntervalMinutes（{}m={}s），"
+								+ "實際補水將依排程節奏單次固定補 1 份（refillAmount={}，不跨區間倍數暴衝）。"
+								+ "若欲精準對齊，請同步調整 token_bucket.refillIntervalMinutes 或將 Cron 維持每分鐘巡檢。"
+								+ " jobName={}, bucketName={}, cron={}",
+						cronIntervalSeconds, bucket.refillIntervalMinutes(), bucketIntervalSeconds,
+						bucket.refillAmount(), jobName, bucketName, cronExpression);
+			}
+		});
 	}
 }
