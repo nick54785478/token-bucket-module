@@ -65,7 +65,7 @@ flowchart LR
 ## 四、預計分層元件與介面規劃（遵循 `AGENTS.md`）
 
 ### 1. 新增 DTO 與 Port 方法（Application Layer）
-- **純應用層 DTO**（`application/shared/dto/BatchFlowControlPartitionResult.java`）：
+- **純應用層 DTO**（`application/shared/dto/bucket/BatchFlowControlPartitionResult.java`）：
   ```java
   public record BatchFlowControlPartitionResult<T>(
       List<T> acquiredItems,

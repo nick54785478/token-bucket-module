@@ -1,4 +1,4 @@
-package com.example.demo.application.shared.dto;
+package com.example.demo.application.shared.vo;
 
 /**
  * 流量控制執行期設定載體（由 {@code config} 層組裝注入，隔離內外層對 {@code config} 的依賴）

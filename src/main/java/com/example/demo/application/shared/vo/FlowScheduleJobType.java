@@ -1,4 +1,4 @@
-package com.example.demo.application.shared.dto;
+package com.example.demo.application.shared.vo;
 
 /**
  * 動態排程任務類型白名單（純 Java 列舉）

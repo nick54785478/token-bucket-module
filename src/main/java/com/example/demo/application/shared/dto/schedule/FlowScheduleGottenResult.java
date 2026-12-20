@@ -1,6 +1,8 @@
-package com.example.demo.application.shared.dto;
+package com.example.demo.application.shared.dto.schedule;
 
 import java.time.Instant;
+
+import com.example.demo.application.shared.vo.FlowScheduleJobType;
 
 /**
  * 動態排程定義查詢結果載體（純應用層 DTO，不耦合 JPA Entity）

@@ -5,7 +5,7 @@ import java.util.Optional;
 
 import com.example.demo.application.shared.command.CreateFlowScheduleCommand;
 import com.example.demo.application.shared.command.UpdateFlowScheduleCommand;
-import com.example.demo.application.shared.dto.FlowScheduleGottenResult;
+import com.example.demo.application.shared.dto.schedule.FlowScheduleGottenResult;
 
 /**
  * 流量控制動態排程定義管理 Outbound Port

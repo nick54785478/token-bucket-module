@@ -12,7 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.example.demo.application.port.out.FlowScheduleManagerPort;
 import com.example.demo.application.shared.command.CreateFlowScheduleCommand;
 import com.example.demo.application.shared.command.UpdateFlowScheduleCommand;
-import com.example.demo.application.shared.dto.FlowScheduleGottenResult;
+import com.example.demo.application.shared.dto.schedule.FlowScheduleGottenResult;
 import com.example.demo.application.shared.exception.FlowScheduleAlreadyExistsException;
 import com.example.demo.infrastructure.persistence.schedule.entity.FlowControlSchedule;
 import com.example.demo.infrastructure.persistence.schedule.repository.FlowControlScheduleRepository;

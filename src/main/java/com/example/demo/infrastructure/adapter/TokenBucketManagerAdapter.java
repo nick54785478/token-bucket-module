@@ -12,8 +12,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.example.demo.application.shared.command.CreateTokenBucketCommand;
 import com.example.demo.application.shared.command.UpdateTokenBucketConfigCommand;
-import com.example.demo.application.shared.dto.FlowControlRuntimeSettings;
-import com.example.demo.application.shared.dto.TokenBucketGottenResult;
+import com.example.demo.application.shared.vo.FlowControlRuntimeSettings;
+import com.example.demo.application.shared.dto.bucket.TokenBucketGottenResult;
 import com.example.demo.application.shared.exception.TokenBucketAlreadyExistsException;
 import com.example.demo.application.port.out.TokenBucketManagerPort;
 import com.example.demo.infrastructure.persistence.bucket.entity.TokenBucket;

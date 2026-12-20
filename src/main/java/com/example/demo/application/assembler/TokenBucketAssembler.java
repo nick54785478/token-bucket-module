@@ -6,11 +6,11 @@ import java.util.List;
 
 import org.springframework.stereotype.Component;
 
-import com.example.demo.application.shared.dto.PagedQueuedRequestResult;
-import com.example.demo.application.shared.dto.QueuedRequestGottenResult;
-import com.example.demo.application.shared.dto.TokenBucketGottenResult;
-import com.example.demo.application.shared.dto.TokenBucketQueriedData;
-import com.example.demo.application.shared.dto.TokenBucketQueriedData.QueueRequestQueriedData;
+import com.example.demo.application.shared.dto.queue.PagedQueuedRequestResult;
+import com.example.demo.application.shared.dto.queue.QueuedRequestGottenResult;
+import com.example.demo.application.shared.dto.bucket.TokenBucketGottenResult;
+import com.example.demo.application.shared.dto.bucket.TokenBucketQueriedData;
+import com.example.demo.application.shared.dto.bucket.TokenBucketQueriedData.QueueRequestQueriedData;
 import com.example.demo.util.DateTransformUtil;
 
 /**

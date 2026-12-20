@@ -10,7 +10,7 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.TransactionTemplate;
 
-import com.example.demo.application.shared.dto.FlowControlRuntimeSettings;
+import com.example.demo.application.shared.vo.FlowControlRuntimeSettings;
 import com.example.demo.application.port.out.DistributeLockManagerPort;
 import com.example.demo.infrastructure.persistence.distribute.repository.DistributedLockRepository;
 

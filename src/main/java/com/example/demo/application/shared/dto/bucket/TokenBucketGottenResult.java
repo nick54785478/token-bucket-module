@@ -1,4 +1,4 @@
-package com.example.demo.application.shared.dto;
+package com.example.demo.application.shared.dto.bucket;
 
 import java.time.Instant;
 

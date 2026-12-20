@@ -4,8 +4,8 @@ import java.time.Duration;
 import java.util.List;
 
 import com.example.demo.application.shared.command.CreateQueuedRequestCommand;
-import com.example.demo.application.shared.dto.PagedQueuedRequestResult;
-import com.example.demo.application.shared.dto.QueuedRequestGottenResult;
+import com.example.demo.application.shared.dto.queue.PagedQueuedRequestResult;
+import com.example.demo.application.shared.dto.queue.QueuedRequestGottenResult;
 
 /**
  * Request Queue 管理 Outbound Port

@@ -39,7 +39,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 import com.example.demo.application.port.out.TokenBucketManagerPort;
 import com.example.demo.application.service.FlowScheduleCommandService;
 import com.example.demo.application.shared.command.CreateFlowScheduleCommand;
-import com.example.demo.application.shared.dto.FlowScheduleJobType;
+import com.example.demo.application.shared.vo.FlowScheduleJobType;
 import com.example.demo.config.registration.FlowScheduleSynchronizer;
 import com.example.demo.config.registration.ScheduleJobRegistrar;
 import com.example.demo.infrastructure.persistence.bucket.repository.TokenBucketRepository;

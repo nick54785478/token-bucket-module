@@ -1,6 +1,6 @@
 package com.example.demo.presentation.resource.in;
 
-import com.example.demo.application.shared.dto.FlowScheduleJobType;
+import com.example.demo.application.shared.vo.FlowScheduleJobType;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;

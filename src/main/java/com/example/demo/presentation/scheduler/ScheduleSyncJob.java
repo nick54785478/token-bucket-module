@@ -7,7 +7,7 @@ import org.quartz.JobExecutionException;
 import org.springframework.stereotype.Component;
 
 import com.example.demo.application.port.out.ScheduleSynchronizerPort;
-import com.example.demo.application.shared.dto.FlowControlRuntimeSettings;
+import com.example.demo.application.shared.vo.FlowControlRuntimeSettings;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

@@ -1,4 +1,4 @@
-package com.example.demo.application.shared.dto;
+package com.example.demo.application.shared.dto.schedule;
 
 /**
  * 單次排程差異對齊同步結果摘要（純應用層 DTO）

@@ -1,6 +1,6 @@
 package com.example.demo.presentation.resource.out;
 
-import com.example.demo.application.shared.dto.TokenBucketQueriedData;
+import com.example.demo.application.shared.dto.bucket.TokenBucketQueriedData;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 

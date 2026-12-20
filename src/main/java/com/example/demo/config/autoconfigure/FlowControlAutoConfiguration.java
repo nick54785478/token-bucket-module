@@ -12,7 +12,7 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.context.annotation.Bean;
 
 import com.example.demo.application.port.out.PayloadSerializerPort;
-import com.example.demo.application.shared.dto.FlowControlRuntimeSettings;
+import com.example.demo.application.shared.vo.FlowControlRuntimeSettings;
 import com.example.demo.config.properties.FlowControlProperties;
 import com.example.demo.config.properties.FlowControlProperties.DatabaseDialectMode;
 import com.example.demo.infrastructure.adapter.JacksonPayloadSerializerAdapter;

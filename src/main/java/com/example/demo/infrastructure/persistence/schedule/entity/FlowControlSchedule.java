@@ -7,7 +7,7 @@ import org.hibernate.type.SqlTypes;
 
 import com.example.demo.application.shared.command.CreateFlowScheduleCommand;
 import com.example.demo.application.shared.command.UpdateFlowScheduleCommand;
-import com.example.demo.application.shared.dto.FlowScheduleJobType;
+import com.example.demo.application.shared.vo.FlowScheduleJobType;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

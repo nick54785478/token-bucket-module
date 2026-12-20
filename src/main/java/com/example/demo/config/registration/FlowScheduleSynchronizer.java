@@ -2,10 +2,10 @@ package com.example.demo.config.registration;
 
 import com.example.demo.application.port.out.FlowScheduleManagerPort;
 import com.example.demo.application.port.out.ScheduleSynchronizerPort;
-import com.example.demo.application.shared.dto.FlowControlRuntimeSettings;
-import com.example.demo.application.shared.dto.FlowScheduleGottenResult;
-import com.example.demo.application.shared.dto.FlowScheduleJobType;
-import com.example.demo.application.shared.dto.FlowScheduleSyncSummaryResult;
+import com.example.demo.application.shared.vo.FlowControlRuntimeSettings;
+import com.example.demo.application.shared.dto.schedule.FlowScheduleGottenResult;
+import com.example.demo.application.shared.vo.FlowScheduleJobType;
+import com.example.demo.application.shared.dto.schedule.FlowScheduleSyncSummaryResult;
 import com.example.demo.infrastructure.quartz.factory.JobConfigurationFactory;
 import com.example.demo.presentation.scheduler.ProcessFlowJob;
 import com.example.demo.presentation.scheduler.PullConsumerJob;

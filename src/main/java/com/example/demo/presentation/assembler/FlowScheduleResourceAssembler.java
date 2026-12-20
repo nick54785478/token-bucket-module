@@ -6,9 +6,9 @@ import org.springframework.stereotype.Component;
 
 import com.example.demo.application.shared.command.CreateFlowScheduleCommand;
 import com.example.demo.application.shared.command.UpdateFlowScheduleCommand;
-import com.example.demo.application.shared.dto.FlowScheduleGottenResult;
-import com.example.demo.application.shared.dto.FlowScheduleJobType;
-import com.example.demo.application.shared.dto.FlowScheduleSyncSummaryResult;
+import com.example.demo.application.shared.dto.schedule.FlowScheduleGottenResult;
+import com.example.demo.application.shared.vo.FlowScheduleJobType;
+import com.example.demo.application.shared.dto.schedule.FlowScheduleSyncSummaryResult;
 import com.example.demo.presentation.resource.in.CreateFlowScheduleResource;
 import com.example.demo.presentation.resource.in.UpdateFlowScheduleResource;
 import com.example.demo.presentation.resource.out.FlowScheduleCreatedResource;

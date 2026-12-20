@@ -13,10 +13,10 @@ import com.example.demo.application.port.out.ScheduleSynchronizerPort;
 import com.example.demo.application.port.out.TokenBucketManagerPort;
 import com.example.demo.application.shared.command.CreateFlowScheduleCommand;
 import com.example.demo.application.shared.command.UpdateFlowScheduleCommand;
-import com.example.demo.application.shared.dto.FlowControlRuntimeSettings;
-import com.example.demo.application.shared.dto.FlowScheduleGottenResult;
-import com.example.demo.application.shared.dto.FlowScheduleJobType;
-import com.example.demo.application.shared.dto.FlowScheduleSyncSummaryResult;
+import com.example.demo.application.shared.vo.FlowControlRuntimeSettings;
+import com.example.demo.application.shared.dto.schedule.FlowScheduleGottenResult;
+import com.example.demo.application.shared.vo.FlowScheduleJobType;
+import com.example.demo.application.shared.dto.schedule.FlowScheduleSyncSummaryResult;
 import com.example.demo.application.shared.exception.FlowScheduleNotFoundException;
 import com.example.demo.application.shared.exception.TokenBucketNotFoundException;
 

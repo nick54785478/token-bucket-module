@@ -1,4 +1,4 @@
-package com.example.demo.application.shared.dto;
+package com.example.demo.application.shared.dto.sample;
 
 /**
  * 流量控制測試用中性請求載體

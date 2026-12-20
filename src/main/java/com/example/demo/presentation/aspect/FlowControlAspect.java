@@ -6,7 +6,7 @@ import com.example.demo.application.port.out.PayloadSerializerPort;
 import com.example.demo.application.port.out.RequestQueueManagerPort;
 import com.example.demo.application.port.out.TokenBucketManagerPort;
 import com.example.demo.application.shared.command.CreateQueuedRequestCommand;
-import com.example.demo.application.shared.dto.FlowControlRuntimeSettings;
+import com.example.demo.application.shared.vo.FlowControlRuntimeSettings;
 import com.example.demo.application.shared.exception.FlowControlRejectedException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

@@ -6,9 +6,9 @@ import org.springframework.transaction.annotation.Transactional;
 import com.example.demo.application.assembler.TokenBucketAssembler;
 import com.example.demo.application.port.out.RequestQueueManagerPort;
 import com.example.demo.application.port.out.TokenBucketManagerPort;
-import com.example.demo.application.shared.dto.PagedQueuedRequestResult;
-import com.example.demo.application.shared.dto.TokenBucketGottenResult;
-import com.example.demo.application.shared.dto.TokenBucketQueriedData;
+import com.example.demo.application.shared.dto.queue.PagedQueuedRequestResult;
+import com.example.demo.application.shared.dto.bucket.TokenBucketGottenResult;
+import com.example.demo.application.shared.dto.bucket.TokenBucketQueriedData;
 import com.example.demo.application.shared.exception.TokenBucketNotFoundException;
 
 import lombok.RequiredArgsConstructor;

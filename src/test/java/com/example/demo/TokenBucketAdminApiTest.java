@@ -32,7 +32,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import com.example.demo.application.port.out.TokenBucketManagerPort;
-import com.example.demo.application.shared.dto.TokenBucketGottenResult;
+import com.example.demo.application.shared.dto.bucket.TokenBucketGottenResult;
 import com.example.demo.infrastructure.persistence.bucket.repository.TokenBucketRepository;
 import com.example.demo.util.DateTransformUtil;
 

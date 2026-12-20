@@ -47,7 +47,7 @@ import com.example.demo.application.port.out.RequestQueueManagerPort;
 import com.example.demo.application.port.out.TokenBucketManagerPort;
 import com.example.demo.application.service.TokenBucketCommandService;
 import com.example.demo.application.shared.command.CreateQueuedRequestCommand;
-import com.example.demo.application.shared.dto.QueuedRequestGottenResult;
+import com.example.demo.application.shared.dto.queue.QueuedRequestGottenResult;
 import com.example.demo.application.shared.exception.FlowControlRejectedException;
 import com.example.demo.config.registration.ScheduleJobRegistrar;
 import com.example.demo.infrastructure.persistence.bucket.entity.TokenBucket;

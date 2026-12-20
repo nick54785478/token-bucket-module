@@ -12,8 +12,8 @@ import org.springframework.stereotype.Component;
 import com.example.demo.application.port.out.PayloadSerializerPort;
 import com.example.demo.application.service.SampleFlowService;
 import com.example.demo.application.service.TokenBucketCommandService;
-import com.example.demo.application.shared.dto.QueuedRequestGottenResult;
-import com.example.demo.application.shared.dto.SampleFlowPayload;
+import com.example.demo.application.shared.dto.queue.QueuedRequestGottenResult;
+import com.example.demo.application.shared.dto.sample.SampleFlowPayload;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

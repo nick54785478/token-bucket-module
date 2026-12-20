@@ -1,4 +1,4 @@
-package com.example.demo.application.shared.dto;
+package com.example.demo.application.shared.dto.sample;
 
 /**
  * 外部 API 純入隊削峰示範請求載體（Pure Data Carrier）

@@ -1,6 +1,6 @@
 package com.example.demo.application.shared.command;
 
-import com.example.demo.application.shared.dto.FlowScheduleJobType;
+import com.example.demo.application.shared.vo.FlowScheduleJobType;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;

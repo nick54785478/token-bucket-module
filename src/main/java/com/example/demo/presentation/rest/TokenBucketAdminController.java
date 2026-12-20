@@ -3,7 +3,7 @@ package com.example.demo.presentation.rest;
 import com.example.demo.application.service.TokenBucketCommandService;
 import com.example.demo.application.shared.command.CreateTokenBucketCommand;
 import com.example.demo.application.shared.command.UpdateTokenBucketConfigCommand;
-import com.example.demo.application.shared.dto.TokenBucketGottenResult;
+import com.example.demo.application.shared.dto.bucket.TokenBucketGottenResult;
 import com.example.demo.presentation.assembler.TokenBucketResourceAssembler;
 import com.example.demo.presentation.resource.in.CreateTokenBucketResource;
 import com.example.demo.presentation.resource.in.RefillTokenBucketResource;

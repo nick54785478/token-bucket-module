@@ -6,7 +6,7 @@ import org.springframework.stereotype.Component;
 
 import com.example.demo.application.shared.command.CreateTokenBucketCommand;
 import com.example.demo.application.shared.command.UpdateTokenBucketConfigCommand;
-import com.example.demo.application.shared.dto.TokenBucketGottenResult;
+import com.example.demo.application.shared.dto.bucket.TokenBucketGottenResult;
 import com.example.demo.presentation.resource.in.CreateTokenBucketResource;
 import com.example.demo.presentation.resource.in.UpdateTokenBucketConfigResource;
 import com.example.demo.presentation.resource.out.TokenBucketCreatedResource;

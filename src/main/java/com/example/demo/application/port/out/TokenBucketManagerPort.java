@@ -5,7 +5,7 @@ import java.util.Optional;
 
 import com.example.demo.application.shared.command.CreateTokenBucketCommand;
 import com.example.demo.application.shared.command.UpdateTokenBucketConfigCommand;
-import com.example.demo.application.shared.dto.TokenBucketGottenResult;
+import com.example.demo.application.shared.dto.bucket.TokenBucketGottenResult;
 
 /**
  * Token Bucket 管理 Outbound Port

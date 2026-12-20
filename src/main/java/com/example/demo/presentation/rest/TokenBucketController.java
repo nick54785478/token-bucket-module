@@ -1,7 +1,7 @@
 package com.example.demo.presentation.rest;
 
 import com.example.demo.application.service.TokenBucketQueryService;
-import com.example.demo.application.shared.dto.TokenBucketQueriedData;
+import com.example.demo.application.shared.dto.bucket.TokenBucketQueriedData;
 import com.example.demo.presentation.resource.out.TokenBucketQueriedResource;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;

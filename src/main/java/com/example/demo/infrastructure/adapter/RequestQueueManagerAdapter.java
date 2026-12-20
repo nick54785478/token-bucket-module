@@ -18,9 +18,9 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.example.demo.application.shared.command.CreateQueuedRequestCommand;
-import com.example.demo.application.shared.dto.FlowControlRuntimeSettings;
-import com.example.demo.application.shared.dto.PagedQueuedRequestResult;
-import com.example.demo.application.shared.dto.QueuedRequestGottenResult;
+import com.example.demo.application.shared.vo.FlowControlRuntimeSettings;
+import com.example.demo.application.shared.dto.queue.PagedQueuedRequestResult;
+import com.example.demo.application.shared.dto.queue.QueuedRequestGottenResult;
 import com.example.demo.application.port.out.RequestQueueManagerPort;
 import com.example.demo.infrastructure.persistence.bucket.entity.TokenBucket;
 import com.example.demo.infrastructure.persistence.bucket.repository.TokenBucketRepository;

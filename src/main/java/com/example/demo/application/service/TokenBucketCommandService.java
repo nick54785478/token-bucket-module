@@ -20,10 +20,10 @@ import com.example.demo.application.port.out.TokenBucketManagerPort;
 import com.example.demo.application.shared.command.CreateQueuedRequestCommand;
 import com.example.demo.application.shared.command.CreateTokenBucketCommand;
 import com.example.demo.application.shared.command.UpdateTokenBucketConfigCommand;
-import com.example.demo.application.shared.dto.BatchFlowControlPartitionResult;
-import com.example.demo.application.shared.dto.FlowControlRuntimeSettings;
-import com.example.demo.application.shared.dto.QueuedRequestGottenResult;
-import com.example.demo.application.shared.dto.TokenBucketGottenResult;
+import com.example.demo.application.shared.dto.bucket.BatchFlowControlPartitionResult;
+import com.example.demo.application.shared.vo.FlowControlRuntimeSettings;
+import com.example.demo.application.shared.dto.queue.QueuedRequestGottenResult;
+import com.example.demo.application.shared.dto.bucket.TokenBucketGottenResult;
 import com.example.demo.application.shared.exception.TokenBucketNotFoundException;
 
 import lombok.RequiredArgsConstructor;

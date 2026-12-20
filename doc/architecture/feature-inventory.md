@@ -125,7 +125,7 @@
   - `application/port/out/FlowScheduleManagerPort.java`、`ScheduleSynchronizerPort.java`
   - `application/service/TokenBucketQueryService.java`、`TokenBucketCommandService.java`、`FlowScheduleCommandService.java`
   - `application/assembler/TokenBucketAssembler.java`
-  - `application/shared/dto/TokenBucketQueriedData.java`
+  - `application/shared/dto/bucket/TokenBucketQueriedData.java`
 - **提供能力**：
   1. **監控 API**：`GET <base-path>/monitor?bucket={bucketName}`（預設 `/flow-control/monitor`，支援開關 `flow-control.monitor.enabled` 與自訂路徑前綴防路由衝突）。
   2. **準確監控指標**：回傳剩餘 Token 數（`tokenNum`）、最大容量上限（`capacity`）、定時補發間隔分鐘數（`refillIntervalMinutes`）、每次補發量（`refillTokenNum`）、24 小時制 UTC 上次／下次補發時間、**`PENDING` 排隊總筆數（`getTotalElements()`）**與依建立時間排序之前 10 筆明細。
@@ -190,8 +190,8 @@
 - **純靜態工具類（純 `java.time`，無 ModelMapper 與舊式 `Date`/`Calendar` 依賴）**：
   - `util/DateTransformUtil.java`：全執行緒安全 `DateTimeFormatter`、24 小時制 UTC `Instant`／`LocalDateTime` 格式化與解析。
 - **條件式示範排程與測試 API（`flow-control.sample.enabled=true` 時啟用，排程改由 init SQL 或 API 寫入 `flow_control_schedule` 註冊，詳見 [測試與驗證總入口](../testing/README.md)）**：
-  - 單筆 AOP 示範：`application/shared/dto/SampleFlowPayload.java`、`application/service/SampleFlowService.java`、`presentation/scheduler/SampleFlowConsumeJob.java`
-  - 外部 API 純入隊削峰（Queue-First）示範：`application/shared/dto/SampleExternalApiRequest.java`、`application/service/SampleExternalApiApplicationService.java`、`presentation/scheduler/SampleExternalApiConsumeJob.java`（白名單 `handlerKey = sample-external-api-consume`）
+  - 單筆 AOP 示範：`application/shared/dto/sample/SampleFlowPayload.java`、`application/service/SampleFlowService.java`、`presentation/scheduler/SampleFlowConsumeJob.java`
+  - 外部 API 純入隊削峰（Queue-First）示範：`application/shared/dto/sample/SampleExternalApiRequest.java`、`application/service/SampleExternalApiApplicationService.java`、`presentation/scheduler/SampleExternalApiConsumeJob.java`（白名單 `handlerKey = sample-external-api-consume`）
   - 共用介面與端點：`presentation/scheduler/PullConsumerJob.java`、`presentation/rest/SampleFlowControlController.java`
   - 初始化 SQL：`src/main/resources/sql/init-sample-h2.sql`、`src/main/resources/sql/init-sample-mssql.sql`
 - **自動化測試（共 40 支，皆含 Gherkin BDD 規格註解，使用 H2 `application-test.properties` 隔離執行）**：

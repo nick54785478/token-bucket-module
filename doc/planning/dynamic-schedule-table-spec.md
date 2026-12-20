@@ -172,7 +172,7 @@ sequenceDiagram
 | --- | --- | --- | --- |
 | **Application** | `application/port/out/` | `FlowScheduleManagerPort` | 排程定義表持久化查詢／建立／更新／刪除合約（純 DTO） |
 | **Application** | `application/service/` | `FlowScheduleCommandService` | 驗證 `bucketName` 存在性、`CronExpression` 合法性與頻率護欄，執行排程定義 CRUD 與觸發即時同步 |
-| **Application** | `application/shared/{command,dto,exception}/` | `CreateFlowScheduleCommand`、`UpdateFlowScheduleCommand`、`FlowScheduleJobType`、`FlowScheduleGottenResult`、`FlowScheduleSyncSummaryResult`、`FlowScheduleNotFoundException`、`FlowScheduleAlreadyExistsException` | 純資料載體、白名單任務類型列舉與專屬例外 |
+| **Application** | `application/shared/{command,dto/schedule,vo,exception}/` | `CreateFlowScheduleCommand`、`UpdateFlowScheduleCommand`、`FlowScheduleJobType`（`vo/`）、`FlowScheduleGottenResult`、`FlowScheduleSyncSummaryResult`、`FlowScheduleNotFoundException`、`FlowScheduleAlreadyExistsException` | 純資料載體、白名單任務類型列舉 VO 與專屬例外 |
 | **Infrastructure** | `infrastructure/persistence/schedule/` | `FlowControlSchedule`（Entity，Unicode 欄位採 `NVARCHAR`）、`FlowControlScheduleRepository` | 持久化實體與查詢介面 |
 | **Infrastructure** | `infrastructure/adapter/` | `FlowScheduleManagerAdapter` | 實作 `FlowScheduleManagerPort` 與 Entity ↔ DTO 轉換 |
 | **Configuration** | `config/registration/` | `FlowScheduleSynchronizer`、`ScheduleJobRegistrar` | 實作 `ScheduleSynchronizerPort`（Diff-Only 對齊與 Cron 護欄）與啟動註冊 |

@@ -25,7 +25,7 @@ flowchart LR
 
 | 元件 | 檔案位置 | 角色與職責 |
 | --- | --- | --- |
-| `SampleExternalApiRequest` | [SampleExternalApiRequest.java](../../src/main/java/com/example/demo/application/shared/dto/SampleExternalApiRequest.java) | 外部 API 測試請求載體（`requestId`、`targetUrl`、`payload`） |
+| `SampleExternalApiRequest` | [SampleExternalApiRequest.java](../../src/main/java/com/example/demo/application/shared/dto/sample/SampleExternalApiRequest.java) | 外部 API 測試請求載體（`requestId`、`targetUrl`、`payload`） |
 | `SampleExternalApiApplicationService` | [SampleExternalApiApplicationService.java](../../src/main/java/com/example/demo/application/service/SampleExternalApiApplicationService.java) | 呼叫 `enqueueRequestsBatch` 執行純入隊削峰；提供 `callMockExternalApi` 以 `System.out.println` 模擬外呼並記錄歷程 |
 | `SampleExternalApiConsumeJob` | [SampleExternalApiConsumeJob.java](../../src/main/java/com/example/demo/presentation/scheduler/SampleExternalApiConsumeJob.java) | 實作 `PullConsumerJob`，白名單鍵值 `handlerKey = sample-external-api-consume`；依 `external-api-sample` 剩餘 Token 拉取並依 FIFO 呼叫外呼方法 |
 | `SampleFlowControlController` | [SampleFlowControlController.java](../../src/main/java/com/example/demo/presentation/rest/SampleFlowControlController.java) | 提供批次純入隊、手動觸發消費、查詢與清空模擬外呼歷程端點 |

@@ -8,7 +8,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import com.example.demo.application.annotation.FlowControl;
-import com.example.demo.application.shared.dto.SampleFlowPayload;
+import com.example.demo.application.shared.dto.sample.SampleFlowPayload;
 
 import lombok.extern.slf4j.Slf4j;
 

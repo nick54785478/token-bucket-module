@@ -1,6 +1,6 @@
 package com.example.demo.application.port.out;
 
-import com.example.demo.application.shared.dto.FlowScheduleSyncSummaryResult;
+import com.example.demo.application.shared.dto.schedule.FlowScheduleSyncSummaryResult;
 
 /**
  * 排程差異對齊同步與 Cron 驗證 Outbound Port
